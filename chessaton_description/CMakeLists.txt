@@ -27,7 +27,7 @@ install(PROGRAMS
     DESTINATION lib/${PROJECT_NAME}
 )
 
-install(DIRECTORY meshes launch chessaton urdf rviz config world
+install(DIRECTORY meshes launch chessaton urdf rviz config worlds
   DESTINATION share/${PROJECT_NAME}
 )
 
