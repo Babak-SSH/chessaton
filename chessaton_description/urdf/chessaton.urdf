@@ -44,83 +44,79 @@
   <!-- Gazebo is unable to use the same <material> tags that are already in the URDF (that RViz uses). -->
   <!-- Instead, we need to add gazebo tags for our links that refer to Gazebo materials -->
   <gazebo reference="chessaton_link0">
-    <mu1 value="0.85"/>
-    <mu2 value="0.85"/>
-    <kp value="1000000.0"/>
-    <kd value="1.0"/>
-    <material>Gazebo/Grey</material>
+    <mu1>0.85</mu1>
+    <mu2>0.85</mu2>
+    <kp>1000000.0</kp>
+    <kd>1.0</kd>
   </gazebo>
   <gazebo reference="chessaton_link1">
-    <mu1 value="0.85"/>
-    <mu2 value="0.85"/>
-    <kp value="1000000.0"/>
-    <kd value="1.0"/>
-    <material>Gazebo/Grey</material>
+    <mu1>0.85</mu1>
+    <mu2>0.85</mu2>
+    <kp>1000000.0</kp>
+    <kd>1.0</kd>
   </gazebo>
   <gazebo reference="chessaton_link2">
-    <mu1 value="0.85"/>
-    <mu2 value="0.85"/>
-    <kp value="1000000.0"/>
-    <kd value="1.0"/>
-    <material>Gazebo/Grey</material>
+    <mu1>0.85</mu1>
+    <mu2>0.85</mu2>
+    <kp>1000000.0</kp>
+    <kd>1.0</kd>
   </gazebo>
   <gazebo reference="chessaton_link3">
-    <mu1 value="0.85"/>
-    <mu2 value="0.85"/>
-    <kp value="1000000.0"/>
-    <kd value="1.0"/>
-    <material>Gazebo/Grey</material>
+    <mu1>0.85</mu1>
+    <mu2>0.85</mu2>
+    <kp>1000000.0</kp>
+    <kd>1.0</kd>
   </gazebo>
   <gazebo reference="chessaton_link4">
-    <mu1 value="0.85"/>
-    <mu2 value="0.85"/>
-    <kp value="1000000.0"/>
-    <kd value="1.0"/>
-    <material>Gazebo/Grey</material>
+    <mu1>0.85</mu1>
+    <mu2>0.85</mu2>
+    <kp>1000000.0</kp>
+    <kd>1.0</kd>
   </gazebo>
   <gazebo reference="chessaton_gripper">
-    <mu1 value="0.85"/>
-    <mu2 value="0.85"/>
-    <kp value="1000000.0"/>
-    <kd value="1.0"/>
-    <material>Gazebo/Grey</material>
+    <mu1>0.85</mu1>
+    <mu2>0.85</mu2>
+    <kp>1000000.0</kp>
+    <kd>1.0</kd>
   </gazebo>
   <gazebo reference="left_finger">
+    <mu1>1.15</mu1>
+    <mu2>1.15</mu2>
+    <kp>1000000.0</kp>
+    <kd>1.0</kd>
     <mu1 value="1.15"/>
     <mu2 value="1.15"/>
     <kp value="1000000.0"/>
     <kd value="1.0"/>
     <minDepth>0.001</minDepth>
-    <material>Gazebo/Grey</material>
   </gazebo>
   <gazebo reference="right_finger">
-    <mu1 value="1.15"/>
-    <mu2 value="1.15"/>
-    <kp value="1000000.0"/>
-    <kd value="1.0"/>
+    <mu1>1.15</mu1>
+    <mu2>1.15</mu2>
+    <kp>1000000.0</kp>
+    <kd>1.0</kd>
     <minDepth>0.001</minDepth>
-    <material>Gazebo/Grey</material>
   </gazebo>
   <!-- <gazebo reference="[joint name]">
         <implicitSpringDamper>1</implicitSpringDamper>
     </gazebo> -->
-  <gazebo>
-    <plugin filename="libgazebo_grasp_fix.so" name="gazebo_grasp_fix">
-      <arm>
-        <arm_name>chessaton</arm_name>
-        <palm_link> chessaton_link4  </palm_link>
-        <gripper_link> right_finger </gripper_link>
-        <gripper_link> left_finger </gripper_link>
-      </arm>
-      <forces_angle_tolerance>165</forces_angle_tolerance>
-      <update_rate>60</update_rate>
-      <grip_count_threshold>1</grip_count_threshold>
-      <max_grip_count>20</max_grip_count>
-      <release_tolerance>0.0004</release_tolerance>
-      <disable_collisions_on_attach>false</disable_collisions_on_attach>
-      <contact_topic>__default_topic__</contact_topic>
-    </plugin>
-  </gazebo>
+  <!-- <gazebo>
+        <plugin name="gazebo_grasp_fix" filename="libgazebo_grasp_fix.so">
+             <arm>
+                <arm_name>chessaton</arm_name>
+                <palm_link> chessaton_link4  </palm_link>
+                <gripper_link> right_finger </gripper_link>
+                <gripper_link> left_finger </gripper_link>
+             </arm>
+            <forces_angle_tolerance>165</forces_angle_tolerance>
+            <update_rate>60</update_rate>
+            <grip_count_threshold>1</grip_count_threshold>
+            <max_grip_count>20</max_grip_count>
+            <release_tolerance>0.0004</release_tolerance>
+            <disable_collisions_on_attach>false</disable_collisions_on_attach>
+            <contact_topic>__default_topic__</contact_topic>
+         </plugin>
+    </gazebo> -->
   <!-- Add a gazebo tag for the ORIGINAL camera_link (but in the plugin we reference the optical frame so that ROS can orient things correctly) -->
   <!-- Within the gazebo tag we have the sensor tag, and inside that there is (among other things) the camera tag with the camera parameters, 
             and the plugin tag with some extra parameters the plugin needs. -->
@@ -201,7 +197,7 @@
     <parent link="chessaton_link0"/>
     <child link="chessaton_link1"/>
     <axis xyz="0 0 -1"/>
-    <dynamics damping="0.1" friction="0.1"/>
+    <dynamics damping="5.0" friction="0.4"/>
     <limit effort="0" lower="-1.5707963267948966" upper="1.5707963267948966" velocity="0.3"/>
   </joint>
   <link name="chessaton_link1">
@@ -229,7 +225,7 @@
     <parent link="chessaton_link1"/>
     <child link="chessaton_link2"/>
     <axis xyz="0 1 0"/>
-    <dynamics damping="0.1" friction="0.1"/>
+    <dynamics damping="5.0" friction="0.4"/>
     <limit effort="0" lower="-1.5707963267948966" upper="1.5707963267948966" velocity="0.3"/>
   </joint>
   <link name="chessaton_link2">
@@ -257,7 +253,7 @@
     <parent link="chessaton_link2"/>
     <child link="chessaton_link3"/>
     <axis xyz="0 1 0"/>
-    <dynamics damping="0.1" friction="0.1"/>
+    <dynamics damping="5.0" friction="0.4"/>
     <limit effort="0" lower="-1.5707963267948966" upper="1.5707963267948966" velocity="0.3"/>
   </joint>
   <link name="chessaton_link3">
@@ -285,7 +281,7 @@
     <parent link="chessaton_link3"/>
     <child link="chessaton_link4"/>
     <axis xyz="0 1 0"/>
-    <dynamics damping="0.1" friction="0.1"/>
+    <dynamics damping="5.0" friction="0.4"/>
     <limit effort="0" lower="-1.5707963267948966" upper="1.5707963267948966" velocity="0.3"/>
   </joint>
   <link name="chessaton_link4">
@@ -468,13 +464,13 @@
 
   <xacro:SimpleTransmissionEffort n="6" joint="right_finger_joint" /> -->
   <gazebo>
-    <plugin filename="libgazebo_ros2_control.so" name="gazebo_ros2_control">
+    <plugin filename="libgz_ros2_control-system.so" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
       <parameters>/home/ros/workspace/install/chessaton_description/share/chessaton_description/config/controllers_position.yaml</parameters>
     </plugin>
   </gazebo>
   <ros2_control name="GazeboSystem" type="system">
     <hardware>
-      <plugin>gazebo_ros2_control/GazeboSystem</plugin>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
     </hardware>
     <joint name="chessaton_joint1">
       <command_interface name="position"/>
