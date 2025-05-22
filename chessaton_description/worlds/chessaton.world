@@ -20,6 +20,11 @@
       filename="gz-sim-contact-system"
       name="gz::sim::systems::Contact">
     </plugin>
+    <plugin
+      filename="gz-sim-sensors-system"
+      name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
 
     <light type="directional" name="sun">
       <cast_shadows>true</cast_shadows>
@@ -61,19 +66,5 @@
         </visual>
       </link>
     </model>
-
-    <gui>
-        <!-- Main Viewport -->
-        <plugin name="3D View" filename="GzScene3D">
-            <engine>ogre2</engine>
-            <camera_pose>1.2 -0.5 1 0 0.66 2.5</camera_pose>
-            <camera_controller>orbit</camera_controller>
-        </plugin>
-
-        <!-- Default Tools -->
-        <plugin name="Entity Tree" filename="EntityTree"/>
-        <plugin name="Component Inspector" filename="ComponentInspector"/>
-    </gui>
-
   </world>
 </sdf>
