@@ -36,8 +36,10 @@ def generate_launch_description() -> LaunchDescription:
         "ros2_control_command_interface"
     )
     world = LaunchConfiguration("world")
+    gz_gui_config = LaunchConfiguration("gz_gui_config")
     model = LaunchConfiguration("model")
     rviz_config = LaunchConfiguration("rviz_config")
+    ros_gz_bridge_config = LaunchConfiguration("ros_gz_bridge_config")
     use_sim_time = LaunchConfiguration("use_sim_time")
     ign_verbosity = LaunchConfiguration("ign_verbosity")
     log_level = LaunchConfiguration("log_level")
@@ -87,7 +89,7 @@ def generate_launch_description() -> LaunchDescription:
                 ]
             )
         ),
-        launch_arguments={'gz_args':[world, ' -r -v4 '], 'on_exit_shutdown': 'true'}.items(),
+        launch_arguments={'gz_args':[world, ' -r -v4 --gui-config ', gz_gui_config], 'on_exit_shutdown': 'true'}.items(),
     )
 
     # robot state publisher
@@ -125,14 +127,25 @@ def generate_launch_description() -> LaunchDescription:
         arguments=["chessaton_hand_controller", "-c", "/controller_manager"],
     )
 
-    bridge_params = path.join(get_package_share_directory("chessaton_description"),'config','gz_bridge.yaml')
+    # Bridge ROS topics and Gazebo messages for establishing communication
     ros_gz_bridge = Node(
         package="ros_gz_bridge",
         executable="parameter_bridge",
+        parameters=[{
+            'config_file': ros_gz_bridge_config,
+        }],
+        output='screen'
+    )
+
+    # Includes optimizations to minimize latency and bandwidth when streaming image data
+    ros_gz_image_bridge = Node(
+        package='ros_gz_image',
+        executable='image_bridge',
         arguments=[
-            "/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock",
-            # "/joint_states@sensor_msgs/msg/JointState@gz.msgs.Model",
-        ]
+            '/my_camera/depth_image',
+            '/my_camera/image',
+        ],
+        condition=IfCondition(use_camera),
     )
 
     # left_finger_controller_spawner = Node(
@@ -152,6 +165,8 @@ def generate_launch_description() -> LaunchDescription:
         gazebo, 
         node_robot_state_publisher,
         spawn_entity,
+        ros_gz_bridge,
+        ros_gz_image_bridge,
 
         RegisterEventHandler(
             event_handler=OnProcessExit(
@@ -173,8 +188,6 @@ def generate_launch_description() -> LaunchDescription:
                     ]
                 )
             ),
-
-        ros_gz_bridge,
     ])
 
 """
@@ -229,11 +242,21 @@ def generate_declared_arguments() -> List[DeclareLaunchArgument]:
             description="Name or filepath of world to load.",
         ),
         DeclareLaunchArgument(
+            "gz_gui_config",
+            default_value=path.join(chessaton_description, "worlds", "chessaton_gui.config"),
+            description="Gazeb GUI config.",
+        ),
+        DeclareLaunchArgument(
             "model",
             default_value="chessaton",
             description="Name or filepath of model to load.",
         ),
         # Miscellaneous
+        DeclareLaunchArgument(
+            "ros_gz_bridge_config",
+            default_value=path.join(chessaton_description, "config", "ros_gz_bridge.yaml"),
+            description="Gazeb GUI config.",
+        ),
         DeclareLaunchArgument(
             "use_sim_time",
             default_value="true",
