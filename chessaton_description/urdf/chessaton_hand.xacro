@@ -4,9 +4,7 @@
     xmlns:controller="http://playerstage.sourceforge.net/gazebo/xmlschema/#controller"
     xmlns:interface="http://playerstage.sourceforge.net/gazebo/xmlschema/#interface"
     name="chessaton">
-    <xacro:macro name="chessaton_hand" params="
-        virtual_dof
-    ">
+    <xacro:macro name="chessaton_hand" params="virtual_dof">
     	<link name="chessaton_gripper">
     		<visual>
     			<origin xyz="0 0 0" rpy="0 0 0" />
