@@ -19,7 +19,7 @@
     ">
         <xacro:property name="initial_positions" value="${xacro.load_yaml(initial_positions_file)['initial_joint_positions']['chessaton_arm']}"/>
 
-        <ros2_control name="GazeboSystem" type="system">
+        <ros2_control name="RobotSystem" type="system">
             <hardware>
               <xacro:if value="${plugin == 'fake'}">
                 <plugin>fake_components/GenericSystem</plugin>
@@ -155,7 +155,9 @@
             </joint>
 
             <joint name="right_finger_joint">
-              <xacro:if value="${'position' in command_interface}">
+                <param name="mimic">left_finger_joint</param>
+                <param name="multiplier">-1</param>
+              <!-- <xacro:if value="${'position' in command_interface}">
                 <command_interface name="position"/>
               </xacro:if>
               <xacro:if value="${'velocity' in command_interface}">
@@ -163,7 +165,7 @@
               </xacro:if>
               <xacro:if value="${'effort' in command_interface}">
                 <command_interface name="effort"/>
-              </xacro:if>
+              </xacro:if> -->
               <state_interface name="position">
                 <param name="initial_value">${initial_positions['joint2']}</param>
               </state_interface>
