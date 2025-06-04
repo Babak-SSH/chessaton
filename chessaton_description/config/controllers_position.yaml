@@ -1,25 +1,26 @@
+# controller_manager provides the necessary infrastructure to manage multiple controllers
 controller_manager:
   ros__parameters:
-    update_rate: 1000 # Hz
+    use_sim_time: true
+    update_rate: 100 # Hz
 
+    # Responsible for publishing the current state of the robot's
+    # joints to the /joint_states ROS 2 topic
     joint_state_broadcaster:
       type: joint_state_broadcaster/JointStateBroadcaster
 
+    # The JointTrajectoryController allows you to send joint trajectory commands to a group
+    # of joints on a robot. These commands specify the desired positions for each joint.
     chessaton_arm_controller:
       type: joint_trajectory_controller/JointTrajectoryController
 
     chessaton_hand_controller:
-      type: joint_trajectory_controller/JointTrajectoryController
-    # chessaton_finger_left_controller:
-    #   type: position_controllers/GripperActionController
-
-    # chessaton_finger_right_controller:
-    #   type: position_controllers/GripperActionController
-
+      type: parallel_gripper_action_controller/GripperActionController
 
 
 chessaton_arm_controller:
   ros__parameters:
+    use_sim_time: true
     joints:
       - chessaton_joint1
       - chessaton_joint2
@@ -27,47 +28,61 @@ chessaton_arm_controller:
       - chessaton_joint4
       - chessaton_hand_tcp_roll_virtual_joint
       - chessaton_hand_tcp_yaw_virtual_joint
+
+    interface_name: position
+
+    # Position input for each joint.
     command_interfaces:
       - position
+
+    # expect to recieve position and velocity data as the state feedback from hardware interface.
     state_interfaces:
       - position
       - velocity
-    state_publish_rate: 100.0
+
+    state_publish_rate: 200.0
     action_monitor_rate: 20.0
+
+    # When set to true, the controller will not use any feedback from the system
+    # (e.g., joint positions, velocities, efforts) to compute the control commands.
+    open_loop_control: true
+
+    # When set to true, it allows the controller to integrate the trajectory goals it receives.
+    # This means that if the goal trajectory only specifies positions, the controller will
+    # numerically integrate the positions to compute the velocities and accelerations required
+    # to follow the trajectory.
+    allow_integration_in_goal_trajectories: true
     allow_partial_joints_goal: false
+
+    # Allow non-zero velocity at the end of the trajectory
+    allow_nonzero_velocity_at_trajectory_end: true
+
     constraints:
-      stopped_velocity_tolerance: 0.2
-      goal_time: 0.0
-      chessaton_joint1: { trajectory: 0.2, goal: 0.1 }
-      chessaton_joint2: { trajectory: 0.2, goal: 0.1 }
-      chessaton_joint3: { trajectory: 0.2, goal: 0.1 }
-      chessaton_joint4: { trajectory: 0.2, goal: 0.1 }
-      chessaton_hand_tcp_yaw_virtual_joint: { trajectory: 0.2, goal: 0.1 }
-      chessaton_hand_tcp_yaw_virtual_joint: { trajectory: 0.2, goal: 0.1 }
+      stopped_velocity_tolerance: 0.01
+      goal_time: 0.0 # Defaults to 0.0 (start immediately)
 
 chessaton_hand_controller:
   ros__parameters:
-    joints:
-      - right_finger_joint
-      - left_finger_joint
+    use_sim_time: true
+    joint: left_finger_joint
+
+    interface_name: position
+
+    # Position input for each joint.
     command_interfaces:
       - position
+
+    # expect to recieve position and velocity data as the state feedback from hardware interface.
     state_interfaces:
       - position
       - velocity
-    state_publish_rate: 100.0
+      - effort
+
+    state_publish_rate: 50.0
     action_monitor_rate: 20.0
-    allow_partial_joints_goal: false
     constraints:
-      stopped_velocity_tolerance: 0.2
+      stopped_velocity_tolerance: 0.01
       goal_time: 0.0
-      left_finger_joint: { trajectory: 0.2, goal: 0.1 }
-      right_finger_joint: { trajectory: 0.2, goal: 0.1 }
 
-# chessaton_finger_right_controller:
-#   ros__parameters:
-#     joint: right_finger_joint
-
-# chessaton_finger_left_controller:
-#   ros__parameters:
-#     joint: left_finger_joint
+    goal_tolerance: 0.01
+    max_effort: 100.0
