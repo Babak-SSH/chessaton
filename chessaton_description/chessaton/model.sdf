@@ -1,5 +1,75 @@
 <sdf version='1.11'>
   <model name='chessaton'>
+    <joint name='camera_joint' type='fixed'>
+      <pose relative_to='__model__'>0.20000000000000001 0 1 0 1.5706999999997038 0</pose>
+      <parent>world</parent>
+      <child>camera_link</child>
+    </joint>
+    <link name='camera_link'>
+      <pose relative_to='camera_joint'>0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>1.0000000000000001e-05</mass>
+        <inertia>
+          <ixx>9.9999999999999995e-07</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>9.9999999999999995e-07</iyy>
+          <iyz>0</iyz>
+          <izz>9.9999999999999995e-07</izz>
+        </inertia>
+      </inertial>
+      <collision name='camera_link_collision'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.050000000000000003 0.050000000000000003 0.050000000000000003</size>
+          </box>
+        </geometry>
+        <surface>
+          <contact>
+            <ode/>
+          </contact>
+          <friction>
+            <ode/>
+          </friction>
+        </surface>
+      </collision>
+      <visual name='camera_link_visual'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.050000000000000003 0.050000000000000003 0.050000000000000003</size>
+          </box>
+        </geometry>
+      </visual>
+      <sensor name='optical_sensor1' type='rgbd_camera'>
+        <always_on>false</always_on>
+        <update_rate>5</update_rate>
+        <visualize>true</visualize>
+        <topic>my_camera</topic>
+        <enable_metrics>true</enable_metrics>
+        <camera name='my_camera'>
+          <camera_info_topic>my_camera_info</camera_info_topic>
+          <optical_frame_id>camera_link_optical</optical_frame_id>
+          <horizontal_fov>1.0471975511965976</horizontal_fov>
+          <image>
+            <format>R8G8B8</format>
+            <width>640</width>
+            <height>480</height>
+          </image>
+          <clip>
+            <near>0.050000000000000003</near>
+            <far>10</far>
+          </clip>
+          <noise>
+            <type>gaussian</type>
+            <mean>0</mean>
+            <stddev>0.0070000000000000001</stddev>
+          </noise>
+        </camera>
+      </sensor>
+    </link>
     <joint name='virtual_joint' type='fixed'>
       <pose relative_to='__model__'>0 0 0 0 0 0</pose>
       <parent>world</parent>
@@ -66,11 +136,11 @@
         <limit>
           <lower>-1.570796326794897</lower>
           <upper>1.570796326794897</upper>
-          <effort>0</effort>
-          <velocity>0.29999999999999999</velocity>
+          <effort>100</effort>
+          <velocity>2</velocity>
         </limit>
         <dynamics>
-          <damping>5</damping>
+          <damping>1</damping>
           <friction>0.40000000000000002</friction>
           <spring_reference>0</spring_reference>
           <spring_stiffness>0</spring_stiffness>
@@ -138,11 +208,11 @@
         <limit>
           <lower>-1.570796326794897</lower>
           <upper>1.570796326794897</upper>
-          <effort>0</effort>
-          <velocity>0.29999999999999999</velocity>
+          <effort>100</effort>
+          <velocity>2</velocity>
         </limit>
         <dynamics>
-          <damping>5</damping>
+          <damping>1</damping>
           <friction>0.40000000000000002</friction>
           <spring_reference>0</spring_reference>
           <spring_stiffness>0</spring_stiffness>
@@ -210,11 +280,11 @@
         <limit>
           <lower>-1.570796326794897</lower>
           <upper>1.570796326794897</upper>
-          <effort>0</effort>
-          <velocity>0.29999999999999999</velocity>
+          <effort>100</effort>
+          <velocity>2</velocity>
         </limit>
         <dynamics>
-          <damping>5</damping>
+          <damping>1</damping>
           <friction>0.40000000000000002</friction>
           <spring_reference>0</spring_reference>
           <spring_stiffness>0</spring_stiffness>
@@ -282,11 +352,11 @@
         <limit>
           <lower>-1.570796326794897</lower>
           <upper>1.570796326794897</upper>
-          <effort>0</effort>
-          <velocity>0.29999999999999999</velocity>
+          <effort>100</effort>
+          <velocity>2</velocity>
         </limit>
         <dynamics>
-          <damping>5</damping>
+          <damping>1</damping>
           <friction>0.40000000000000002</friction>
           <spring_reference>0</spring_reference>
           <spring_stiffness>0</spring_stiffness>
@@ -463,11 +533,11 @@
           <lower>0</lower>
           <upper>0.023</upper>
           <effort>100</effort>
-          <velocity>0.01</velocity>
+          <velocity>0.25</velocity>
         </limit>
         <dynamics>
-          <damping>1</damping>
-          <friction>1</friction>
+          <damping>0.10000000000000001</damping>
+          <friction>0</friction>
           <spring_reference>0</spring_reference>
           <spring_stiffness>0</spring_stiffness>
         </dynamics>
@@ -532,15 +602,20 @@
       <child>right_finger</child>
       <axis>
         <xyz>0 1 0</xyz>
+        <mimic joint='left_finger_joint'>
+          <multiplier>-1</multiplier>
+          <offset>0</offset>
+          <reference>0</reference>
+        </mimic>
         <limit>
           <lower>-0.023</lower>
           <upper>0</upper>
           <effort>100</effort>
-          <velocity>0.01</velocity>
+          <velocity>0.25</velocity>
         </limit>
         <dynamics>
-          <damping>1</damping>
-          <friction>1</friction>
+          <damping>0.69999999999999996</damping>
+          <friction>0</friction>
           <spring_reference>0</spring_reference>
           <spring_stiffness>0</spring_stiffness>
         </dynamics>
@@ -602,10 +677,16 @@
     <plugin name='gz_ros2_control::GazeboSimROS2ControlPlugin' filename='libgz_ros2_control-system.so'>
       <parameters>/home/ros/workspace/install/chessaton_description/share/chessaton_description/config/controllers_position.yaml</parameters>
     </plugin>
-    <frame name='gripper_joint' attached_to='chessaton_link4'>
+    <frame name='camera_optical_joint' attached_to='camera_link'>
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+    <frame name='camera_link_optical' attached_to='camera_optical_joint'>
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+    <frame name='chessaton_gripper_joint' attached_to='chessaton_link4'>
       <pose>0.070608507146197 -0.012635923251650799 -0.0087074752469516997 0 0 0</pose>
     </frame>
-    <frame name='chessaton_gripper' attached_to='gripper_joint'>
+    <frame name='chessaton_gripper' attached_to='chessaton_gripper_joint'>
       <pose>0 0 0 0 0 0</pose>
     </frame>
     <frame name='chessaton_hand_tcp_virtual_joint' attached_to='chessaton_hand_tcp_yaw'>
