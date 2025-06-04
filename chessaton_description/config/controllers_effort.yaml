@@ -6,12 +6,10 @@ controller_manager:
       type: joint_state_broadcaster/JointStateBroadcaster
 
     chessaton_arm_controller:
-      # type: joint_trajectory_controller/JointTrajectoryController
-      type: effort_controllers/JointGroupEffortController
+      type: joint_trajectory_controller/JointTrajectoryController
 
     chessaton_hand_controller:
-      # type: joint_trajectory_controller/JointTrajectoryController
-      type: effort_controllers/JointGroupEffortController
+      type: joint_trajectory_controller/JointTrajectoryController
 
 chessaton_arm_controller:
   ros__parameters:
@@ -21,6 +19,8 @@ chessaton_arm_controller:
       - chessaton_joint2
       - chessaton_joint3
       - chessaton_joint4
+      - chessaton_hand_tcp_roll_virtual_joint
+      - chessaton_hand_tcp_yaw_virtual_joint
     command_interfaces:
       - effort
     state_interfaces:
@@ -43,6 +43,16 @@ chessaton_arm_controller:
         i: 4.0
         i_clamp: 100.0
       chessaton_joint4:
+        p: 6000.0
+        d: 25.0
+        i: 3.0
+        i_clamp: 100.0
+      chessaton_hand_tcp_roll_virtual_joint:
+        p: 6000.0
+        d: 25.0
+        i: 3.0
+        i_clamp: 100.0
+      chessaton_hand_tcp_yaw_virtual_joint:
         p: 6000.0
         d: 25.0
         i: 3.0
