@@ -20,6 +20,7 @@ from launch.substitutions import (
 from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
 
+
 def generate_launch_description() -> LaunchDescription:
     # Declare all launch arguments
     declared_arguments = generate_declared_arguments()
@@ -89,7 +90,7 @@ def generate_launch_description() -> LaunchDescription:
                 ]
             )
         ),
-        launch_arguments={'gz_args':[world, ' -r -v4 --gui-config ', gz_gui_config], 'on_exit_shutdown': 'true'}.items(),
+        launch_arguments={'gz_args':[world, ' -r -v3 --gui-config ', gz_gui_config], 'on_exit_shutdown': 'true'}.items(),
     )
 
     # robot state publisher
@@ -100,6 +101,7 @@ def generate_launch_description() -> LaunchDescription:
         arguments=["--ros-args", "--log-level", log_level],
         parameters=[robot_description, {'use_sim_time': use_sim_time}]
     )
+
     # spawning robot in gazebo
     spawn_entity=Node(
         package='ros_gz_sim',
@@ -109,13 +111,14 @@ def generate_launch_description() -> LaunchDescription:
         output='screen',
     )
 
-    joint_state_controller_spawner=Node(
+    # controllers
+    joint_state_broadcaster_spawner=Node(
         package="controller_manager",
         executable="spawner",
         arguments=["joint_state_broadcaster", "--controller-manager", "/controller_manager"],
     )
 
-    joint_trajectory_controller_spawner=Node(
+    chessaton_arm_controller_spawner=Node(
         package="controller_manager",
         executable="spawner",
         arguments=["chessaton_arm_controller", "-c", "/controller_manager"],
@@ -148,18 +151,6 @@ def generate_launch_description() -> LaunchDescription:
         condition=IfCondition(use_camera),
     )
 
-    # left_finger_controller_spawner = Node(
-    #     package="controller_manager",
-    #     executable="spawner",
-    #     arguments=["chessaton_finger_left_controller", "-c", "/controller_manager"],
-    # )
-
-    # right_finger_controller_spawner = Node(
-    #     package="controller_manager",
-    #     executable="spawner",
-    #     arguments=["chessaton_finger_right_controller", "-c", "/controller_manager"],
-    # )
-        
     return LaunchDescription(declared_arguments+[
 
         gazebo, 
@@ -169,20 +160,20 @@ def generate_launch_description() -> LaunchDescription:
         ros_gz_image_bridge,
 
         RegisterEventHandler(
-            event_handler=OnProcessExit(
-                target_action=spawn_entity,
-                on_exit=[joint_state_controller_spawner],
+            event_handler = OnProcessExit(
+                target_action = spawn_entity,
+                on_exit = [joint_state_broadcaster_spawner],
             )
         ),
         RegisterEventHandler(
-            event_handler=OnProcessExit(
-                target_action=joint_state_controller_spawner,
-                on_exit=[joint_trajectory_controller_spawner],
+            event_handler = OnProcessExit(
+                target_action = joint_state_broadcaster_spawner,
+                on_exit = [chessaton_arm_controller_spawner],
             )
         ),
         RegisterEventHandler(
                 OnProcessExit(
-                    target_action = joint_trajectory_controller_spawner,
+                    target_action = chessaton_arm_controller_spawner,
                     on_exit = [
                         chessaton_hand_controller_spawner,
                     ]

@@ -45,11 +45,13 @@ def generate_launch_description():
     )
     gazebo_sim = LaunchConfiguration("gazebo_sim")
     world = LaunchConfiguration("world")
+    gz_gui_config = LaunchConfiguration("gz_gui_config")
     model = LaunchConfiguration("model")
     gazebo_preserve_fixed_joint = LaunchConfiguration("gazebo_preserve_fixed_joint")
     enable_servo = LaunchConfiguration("enable_servo")
     enable_rviz = LaunchConfiguration("enable_rviz")
     rviz_config = LaunchConfiguration("rviz_config")
+    ros_gz_bridge_config = LaunchConfiguration("ros_gz_bridge_config")
     use_sim_time = LaunchConfiguration("use_sim_time")
     log_level = LaunchConfiguration("log_level")
     use_camera = LaunchConfiguration("use_camera")
@@ -134,19 +136,16 @@ def generate_launch_description():
     }
     servo_params["moveit_servo"].update({"use_gazebo": use_sim_time})
 
-    # Planning pipeline
     planning_pipeline = {
-        "planning_pipelines": ["ompl"],
         "default_planning_pipeline": "ompl",
+        "planning_pipelines": ["ompl"],
         "ompl": {
             "planning_plugin": "ompl_interface/OMPLPlanner",
-            # TODO: Re-enable `default_planner_request_adapters/AddRuckigTrajectorySmoothing` once its issues are resolved
-            "request_adapters": "default_planner_request_adapters/AddTimeOptimalParameterization default_planner_request_adapters/ResolveConstraintFrames default_planner_request_adapters/FixWorkspaceBounds default_planner_request_adapters/FixStartStateBounds default_planner_request_adapters/FixStartStateCollision default_planner_request_adapters/FixStartStatePathConstraints",
-            # TODO: Reduce start_state_max_bounds_error once spawning with specific joint configuration is enabled
-            # "start_state_max_bounds_error": 0.31416,
-            "start_state_max_bounds_error": 0.1,
-        },
+            "maximum_waypoint_distance": 0.05,
+            "jiggle_fraction": 0.05
+        }
     }
+
     _ompl_yaml = load_yaml(
         moveit_config_package, path.join("config", "ompl_planning.yaml")
     )
@@ -167,13 +166,14 @@ def generate_launch_description():
         moveit_config_package, path.join("config", "chessaton_controllers.yaml")
     )
     moveit_controller_manager = {
-        "moveit_controller_manager": "moveit_simple_controller_manager/MoveItSimpleControllerManager",
         "moveit_simple_controller_manager": moveit_controller_manager_yaml,
     }
 
     # Trajectory execution
     trajectory_execution = {
-        "allow_trajectory_execution": True,
+        # "trajectory_duration_monitoring": False,
+        # "execution_duration_monitoring": False,
+        # "allow_trajectory_execution": True,
         "moveit_manage_controllers": False,
         "trajectory_execution.allowed_execution_duration_scaling": 1.2,
         "trajectory_execution.allowed_goal_duration_margin": 0.5,
@@ -226,20 +226,18 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(
             PathJoinSubstitution(
                 [
-                    FindPackageShare("gazebo_ros"),
+                    FindPackageShare("ros_gz_sim"),
                     "launch",
-                    "gazebo.launch.py",
+                    "gz_sim.launch.py",
                 ]
             )
         ),
-        # add 'verbos': 'true' to enable gazebo debug
-        launch_arguments={'world': world, 'pause': 'false'}.items(),
+        launch_arguments={'gz_args':[world, ' -r -v3 --gui-config ', gz_gui_config], 'on_exit_shutdown': 'true'}.items(),
         condition=IfCondition(gazebo_sim),
     )
-
     spawn_entity=Node(
-        package='gazebo_ros',
-        executable='spawn_entity.py',
+        package='ros_gz_sim',
+        executable='create',
         arguments=['-topic', 'robot_description',
                    '-entity', 'chessaton'],
         output='screen',
@@ -249,49 +247,25 @@ def generate_launch_description():
     robot_state_publisher=Node(
         package="robot_state_publisher",
         executable="robot_state_publisher",
-        output="screen",
+        output="log",
         arguments=["--ros-args", "--log-level", log_level],
         parameters=[robot_description, {'use_sim_time': use_sim_time}]
     )
 
-    joint_state_broadcaster_spawner=Node(
-        package="controller_manager",
-        executable="spawner",
-                output="log",
-                arguments=["joint_state_broadcaster", "--ros-args", "--log-level", log_level],
-                parameters=[{"use_sim_time": use_sim_time}],
-        # arguments=["joint_state_broadcaster", "--controller-manager", "/controller_manager"],
-    )
+    joint_state_broadcaster_spawner = ExecuteProcess(
+        cmd=['ros2', 'control', 'load_controller', '--set-state', 'active',
+             'joint_state_broadcaster'],
+        output='screen')
 
-    joint_trajectory_controller_spawner=Node(
-        package="controller_manager",
-        executable="spawner",
-                output="log",
-                arguments=["chessaton_arm_controller", "--ros-args", "--log-level", log_level],
-                parameters=[{"use_sim_time": use_sim_time}],
-        # arguments=["chessaton_arm_controller", "-c", "/controller_manager"],
-    )
+    chessaton_arm_controller_spawner = ExecuteProcess(
+        cmd=['ros2', 'control', 'load_controller', '--set-state', 'active',
+             'chessaton_arm_controller'],
+        output='screen')
 
-    chessaton_hand_controller_spawner=Node(
-        package="controller_manager",
-        executable="spawner",
-                output="log",
-                arguments=["chessaton_hand_controller", "--ros-args", "--log-level", log_level],
-                parameters=[{"use_sim_time": use_sim_time}],
-        # arguments=["chessaton_hand_controller", "-c", "/controller_manager"],
-    )
-
-    # left_finger_controller_spawner = Node(
-    #     package="controller_manager",
-    #     executable="spawner",
-    #     arguments=["chessaton_finger_left_controller", "-c", "/controller_manager"],
-    # )
-
-    # right_finger_controller_spawner = Node(
-    #     package="controller_manager",
-    #     executable="spawner",
-    #     arguments=["chessaton_finger_right_controller", "-c", "/controller_manager"],
-    # )
+    chessaton_hand_controller_spawner = ExecuteProcess(
+        cmd=['ros2', 'control', 'load_controller', '--set-state', 'active',
+             'chessaton_hand_controller'],
+        output='screen')
 
     # ros2_control_node (only for fake controller)
     fake_ros2_controller_node=Node(
@@ -300,7 +274,7 @@ def generate_launch_description():
         output="log",
         arguments=["--ros-args", "--log-level", log_level],
         parameters=[
-            robot_description,
+            # robot_description,
             controller_parameters,
             {"use_sim_time": use_sim_time},
         ],
@@ -319,6 +293,9 @@ def generate_launch_description():
         ),
     )
 
+    # MoveIt capabilities
+    move_group_capabilities = {"capabilities": "move_group/ExecuteTaskSolutionCapability"}
+
     # move_group (with execution)
     run_move_group_node=Node(
         package="moveit_ros_move_group",
@@ -332,11 +309,13 @@ def generate_launch_description():
             joint_limits,
             planning_pipeline,
             trajectory_execution,
+            move_group_capabilities,
             planning_scene_monitor_parameters,
             moveit_controller_manager,
             octomap_config,
             octomap_updater_config,
             {"use_sim_time": use_sim_time},
+            {"ros__console_logger_level": "debug"},
         ],
     )
 
@@ -383,6 +362,27 @@ def generate_launch_description():
         condition=IfCondition(enable_rviz),
     )
 
+    bridge_params = path.join(get_package_share_directory("chessaton_description"),'config','gz_bridge.yaml')
+    ros_gz_bridge = Node(
+        package="ros_gz_bridge",
+        executable="parameter_bridge",
+        parameters=[{
+            'config_file': ros_gz_bridge_config,
+        }],
+        output='screen'
+    )
+
+    # Includes optimizations to minimize latency and bandwidth when streaming image data
+    ros_gz_image_bridge = Node(
+        package='ros_gz_image',
+        executable='image_bridge',
+        arguments=[
+            '/my_camera/depth_image',
+            '/my_camera/image',
+        ],
+        condition=IfCondition(use_camera),
+    )
+
     return LaunchDescription(declared_arguments+
         [
             # Gazebo nodes:
@@ -394,19 +394,21 @@ def generate_launch_description():
             # ROS2 Controllers:
             fake_ros2_controller_node,
 
+            ros_gz_bridge,
+            ros_gz_image_bridge,
             joint_state_broadcaster_spawner,
 
             RegisterEventHandler(
                 OnProcessExit(
                     target_action = joint_state_broadcaster_spawner,
                     on_exit = [
-                        joint_trajectory_controller_spawner,
+                        chessaton_arm_controller_spawner,
                     ]
                 )
             ),
-        RegisterEventHandler(
+            RegisterEventHandler(
                 OnProcessExit(
-                    target_action = joint_trajectory_controller_spawner,
+                    target_action = chessaton_arm_controller_spawner,
                     on_exit = [
                         chessaton_hand_controller_spawner,
                     ]
@@ -425,7 +427,8 @@ def generate_launch_description():
                         ),
                     ]
                 )
-            )
+            ),
+
         ]
     )
 
@@ -451,11 +454,11 @@ def parse_yaml(absolute_file_path: str):
     except EnvironmentError:
         return None
 
-
+"""
+Generate list of all launch arguments that are declared for this launch script.
+"""
 def generate_declared_arguments() -> List[DeclareLaunchArgument]:
-    """
-    Generate list of all launch arguments that are declared for this launch script.
-    """
+    chessaton_description = get_package_share_directory('chessaton_description')
 
     return [
         # Locations of robot resources
@@ -504,8 +507,13 @@ def generate_declared_arguments() -> List[DeclareLaunchArgument]:
         ),
         DeclareLaunchArgument(
             "world",
-            default_value=path.join(get_package_share_directory('chessaton_description'), "world", "chessaton.world"),
+            default_value=path.join(chessaton_description, "worlds", "chessaton.world"),
             description="Name or filepath of world to load.",
+        ),
+        DeclareLaunchArgument(
+            "gz_gui_config",
+            default_value=path.join(chessaton_description, "worlds", "chessaton_gui.config"),
+            description="Gazeb GUI config.",
         ),
         DeclareLaunchArgument(
             "model",
@@ -514,7 +522,7 @@ def generate_declared_arguments() -> List[DeclareLaunchArgument]:
         ),
         DeclareLaunchArgument(
             "gazebo_preserve_fixed_joint",
-            default_value="false",
+            default_value="true",
             description="Flag to preserve fixed joints and prevent lumping when generating SDF for Gazebo.",
         ),
         # Servo
@@ -524,6 +532,11 @@ def generate_declared_arguments() -> List[DeclareLaunchArgument]:
             description="Flag to enable MoveIt2 Servo for manipulator.",
         ),
         # Miscellaneous
+        DeclareLaunchArgument(
+            "ros_gz_bridge_config",
+            default_value=path.join(chessaton_description, "config", "ros_gz_bridge.yaml"),
+            description="Gazeb GUI config.",
+        ),
         DeclareLaunchArgument(
             "enable_rviz", default_value="true", description="Flag to enable RViz2."
         ),
