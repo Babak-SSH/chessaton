@@ -40,11 +40,11 @@ joint_limits:
     max_acceleration: 1.0
   left_finger_joint:
     has_velocity_limits: true
-    max_velocity: 0.25
+    max_velocity: 1.0
     has_acceleration_limits: true
     max_acceleration: 1.0
   right_finger_joint:
     has_velocity_limits: true
-    max_velocity: 0.25
+    max_velocity: 1.0
     has_acceleration_limits: true
     max_acceleration: 1.0

@@ -80,21 +80,17 @@
     <kd>1.0</kd>
   </gazebo>
   <gazebo reference="left_finger">
-    <mu1>1.15</mu1>
-    <mu2>1.15</mu2>
+    <mu1>1.0</mu1>
+    <mu2>1.0</mu2>
     <kp>1000000.0</kp>
-    <kd>1.0</kd>
-    <mu1 value="1.15"/>
-    <mu2 value="1.15"/>
-    <kp value="1000000.0"/>
-    <kd value="1.0"/>
+    <kd>1000.0</kd>
     <minDepth>0.001</minDepth>
   </gazebo>
   <gazebo reference="right_finger">
-    <mu1>1.15</mu1>
-    <mu2>1.15</mu2>
+    <mu1>1.0</mu1>
+    <mu2>1.0</mu2>
     <kp>1000000.0</kp>
-    <kd>1.0</kd>
+    <kd>1000.0</kd>
     <minDepth>0.001</minDepth>
   </gazebo>
   <!-- <gazebo reference="[joint name]">
@@ -318,12 +314,12 @@
     </inertial>
   </link>
   <joint name="left_finger_joint" type="prismatic">
-    <origin rpy="0 0 0" xyz="0 0 0"/>
+    <origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
     <parent link="chessaton_gripper"/>
     <child link="left_finger"/>
     <axis xyz="0 1 0"/>
-    <dynamics damping="0.1" friction="0.0"/>
-    <limit effort="100" lower="0" upper="0.023" velocity="0.25"/>
+    <dynamics damping="0.3" friction="0.4"/>
+    <limit effort="100" lower="0.0001" upper="0.023" velocity="0.2"/>
   </joint>
   <link name="left_finger">
     <visual>
@@ -346,13 +342,13 @@
     </inertial>
   </link>
   <joint name="right_finger_joint" type="prismatic">
-    <origin rpy="0 0 0" xyz="0 0 0"/>
+    <mimic joint="left_finger_joint" multiplier="1" offset="0"/>
+    <origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
     <parent link="chessaton_gripper"/>
     <child link="right_finger"/>
-    <axis xyz="0 1 0"/>
-    <dynamics damping="0.7" friction="0.0"/>
-    <limit effort="100" lower="-0.023" upper="0" velocity="0.25"/>
-    <mimic joint="left_finger_joint" multiplier="-1"/>
+    <axis xyz="0 -1 0"/>
+    <dynamics damping="0.3" friction="0.4"/>
+    <limit effort="100" lower="0.0001" upper="0.023" velocity="0.2"/>
   </joint>
   <link name="right_finger">
     <visual>
@@ -548,8 +544,8 @@
       <state_interface name="effort"/>
     </joint>
     <joint name="right_finger_joint">
-      <param name="mimic">left_finger_joint</param>
-      <param name="multiplier">-1</param>
+      <!-- <param name="mimic">left_finger_joint</param>
+                <param name="multiplier">-1</param> -->
       <!-- <xacro:if value="${'position' in command_interface}">
                 <command_interface name="position"/>
               </xacro:if>

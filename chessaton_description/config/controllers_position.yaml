@@ -87,4 +87,3 @@ chessaton_hand_controller:
     joint: left_finger_joint
     stall_timeout: 1.0
     stall_velocity_threshold: 0.001
-    max_effort: 10

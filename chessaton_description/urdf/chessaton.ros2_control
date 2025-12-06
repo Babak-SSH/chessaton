@@ -155,8 +155,8 @@
             </joint>
 
             <joint name="right_finger_joint">
-                <param name="mimic">left_finger_joint</param>
-                <param name="multiplier">-1</param>
+                <!-- <param name="mimic">left_finger_joint</param>
+                <param name="multiplier">-1</param> -->
               <!-- <xacro:if value="${'position' in command_interface}">
                 <command_interface name="position"/>
               </xacro:if>

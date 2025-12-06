@@ -4,5 +4,5 @@ chessaton_arm:
   kinematics_solver_search_resolution: 0.0025
   kinematics_solver_timeout: 0.05
   kinematics_solver_attempts: 5
-  position_only_ik: True
+  position_only_ik: True # If true, the solver will only consider the position of the end effector, not its orientation
   # max_cache_size: 100000

@@ -530,14 +530,14 @@
       <axis>
         <xyz>0 1 0</xyz>
         <limit>
-          <lower>0</lower>
+          <lower>0.0001</lower>
           <upper>0.023</upper>
           <effort>100</effort>
-          <velocity>0.25</velocity>
+          <velocity>0.20000000000000001</velocity>
         </limit>
         <dynamics>
-          <damping>0.10000000000000001</damping>
-          <friction>0</friction>
+          <damping>0.29999999999999999</damping>
+          <friction>0.40000000000000002</friction>
           <spring_reference>0</spring_reference>
           <spring_stiffness>0</spring_stiffness>
         </dynamics>
@@ -569,14 +569,14 @@
           <contact>
             <ode>
               <kp>1000000</kp>
-              <kd>1</kd>
+              <kd>1000</kd>
               <min_depth>0.001</min_depth>
             </ode>
           </contact>
           <friction>
             <ode>
-              <mu>1.1499999999999999</mu>
-              <mu2>1.1499999999999999</mu2>
+              <mu>1</mu>
+              <mu2>1</mu2>
             </ode>
           </friction>
         </surface>
@@ -601,21 +601,21 @@
       <parent>chessaton_link4</parent>
       <child>right_finger</child>
       <axis>
-        <xyz>0 1 0</xyz>
+        <xyz>0 -1 0</xyz>
         <mimic joint='left_finger_joint'>
-          <multiplier>-1</multiplier>
+          <multiplier>1</multiplier>
           <offset>0</offset>
           <reference>0</reference>
         </mimic>
         <limit>
-          <lower>-0.023</lower>
-          <upper>0</upper>
+          <lower>0.0001</lower>
+          <upper>0.023</upper>
           <effort>100</effort>
-          <velocity>0.25</velocity>
+          <velocity>0.20000000000000001</velocity>
         </limit>
         <dynamics>
-          <damping>0.69999999999999996</damping>
-          <friction>0</friction>
+          <damping>0.29999999999999999</damping>
+          <friction>0.40000000000000002</friction>
           <spring_reference>0</spring_reference>
           <spring_stiffness>0</spring_stiffness>
         </dynamics>
@@ -647,14 +647,14 @@
           <contact>
             <ode>
               <kp>1000000</kp>
-              <kd>1</kd>
+              <kd>1000</kd>
               <min_depth>0.001</min_depth>
             </ode>
           </contact>
           <friction>
             <ode>
-              <mu>1.1499999999999999</mu>
-              <mu2>1.1499999999999999</mu2>
+              <mu>1</mu>
+              <mu2>1</mu2>
             </ode>
           </friction>
         </surface>

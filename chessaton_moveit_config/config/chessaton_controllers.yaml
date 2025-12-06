@@ -5,7 +5,7 @@
 #   allowed_start_tolerance: 0.01
   # trajectory_duration_monitoring: false
 
-# moveit_controller_manager: moveit_simple_controller_manager/MoveItSimpleControllerManager
+moveit_controller_manager: moveit_simple_controller_manager/MoveItSimpleControllerManager
 
 controller_names:
   - chessaton_arm_controller
@@ -22,11 +22,16 @@ chessaton_arm_controller:
     - chessaton_joint4
     - chessaton_hand_tcp_roll_virtual_joint
     - chessaton_hand_tcp_yaw_virtual_joint
-  
+
+# chessaton_hand_controller:
+#   type: FollowJointTrajectory
+#   action_ns: follow_joint_trajectory
+#   joints:
+#     - left_finger_joint
+    # - right_finger_joint
+
 chessaton_hand_controller:
   type: ParallelGripperCommand
   action_ns: gripper_cmd
-  max_effort: 100.0
-  default: true
   joints:
     - left_finger_joint
