@@ -13,11 +13,10 @@
     <buildtool_depend>ament_cmake</buildtool_depend>
 
     <exec_depend>chessaton_description</exec_depend>
-    <exec_depend>chessaton_chessaton_arm_ikfast_plugin</exec_depend>
+    <!-- <exec_depend>chessaton_chessaton_arm_ikfast_plugin</exec_depend> -->
     <exec_depend>chessaton_moveit_config</exec_depend>
     <exec_depend>chessaton_interfaces</exec_depend>
     <exec_depend>chessaton_control</exec_depend>
-    <!-- <exec_depend>chessaton_control</exec_depend> -->
     <exec_depend>moveit_ros_move_group</exec_depend>
     <exec_depend>moveit_kinematics</exec_depend>
     <exec_depend>moveit_planners</exec_depend>

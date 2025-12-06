@@ -16,7 +16,7 @@ find_package(ament_cmake REQUIRED)
 find_package(chessaton_description REQUIRED)
 find_package(chessaton_moveit_config REQUIRED)
 find_package(chessaton_interfaces REQUIRED)
-find_package(chessaton_chessaton_arm_ikfast_plugin REQUIRED)
+# find_package(chessaton_chessaton_arm_ikfast_plugin REQUIRED)
 find_package(chessaton_control REQUIRED)
 
 find_package(moveit_task_constructor_core REQUIRED)
