@@ -229,7 +229,7 @@ def generate_declared_arguments() -> List[DeclareLaunchArgument]:
         # World and model for Gazebo
         DeclareLaunchArgument(
             "world",
-            default_value=path.join(chessaton_description, "worlds", "chessaton.world"),
+            default_value=path.join(chessaton_description, "worlds", "chessaton_gz.world"),
             description="Name or filepath of world to load.",
         ),
         DeclareLaunchArgument(
