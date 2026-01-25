@@ -13,7 +13,7 @@ controller_manager:
     chessaton_hand_controller:
       # type: joint_trajectory_controller/JointTrajectoryController
 
-      # also parallel gripper works in DART physic engine but it shows an error
+      # even so parallel gripper works in DART physic engine but it shows an error
       # when launching it becuase DART doesn't support closed loops. to go around 
       # the error, the physic engine could be set to bullet and configured based 
       # on that for more info refer to this issue https://github.com/ros-controls/gz_ros2_control/issues/340
