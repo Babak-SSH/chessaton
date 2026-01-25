@@ -460,12 +460,12 @@
         <limit>
           <lower>-1.570796326794897</lower>
           <upper>1.570796326794897</upper>
-          <effort>0</effort>
+          <effort>100</effort>
           <velocity>6</velocity>
         </limit>
         <dynamics>
-          <damping>1</damping>
-          <friction>1</friction>
+          <damping>0.29999999999999999</damping>
+          <friction>0.40000000000000002</friction>
           <spring_reference>0</spring_reference>
           <spring_stiffness>0</spring_stiffness>
         </dynamics>
@@ -496,12 +496,12 @@
         <limit>
           <lower>-1.570796326794897</lower>
           <upper>1.570796326794897</upper>
-          <effort>0</effort>
+          <effort>100</effort>
           <velocity>6</velocity>
         </limit>
         <dynamics>
-          <damping>1</damping>
-          <friction>1</friction>
+          <damping>0.29999999999999999</damping>
+          <friction>0.40000000000000002</friction>
           <spring_reference>0</spring_reference>
           <spring_stiffness>0</spring_stiffness>
         </dynamics>

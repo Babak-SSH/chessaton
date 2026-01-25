@@ -119,8 +119,8 @@
                 <child link="chessaton_hand_tcp_roll"/>
                 <origin rpy="0 0 0" xyz="0.03 0 0"/>
                 <axis xyz="-1 0 0" />
-    		    <dynamics damping="1.0" friction="1.0" />
-    	        <limit lower="${-pi/2}" upper="${pi/2}" effort="0" velocity="6" />
+    		    <dynamics damping="0.3" friction="0.4" />
+    	        <limit lower="${-pi/2}" upper="${pi/2}" effort="100" velocity="6" />
             </joint>
 
             <link name="chessaton_hand_tcp_roll">
@@ -155,8 +155,8 @@
                 <child link="chessaton_hand_tcp_yaw"/>
                 <origin rpy="0 0 0" xyz="0 0 0"/>
                 <axis xyz="0 0 -1" />
-    		<dynamics damping="1.0" friction="1.0" />
-    	     <limit lower="${-pi/2}" upper="${pi/2}" effort="0" velocity="6" />
+    		<dynamics damping="0.3" friction="0.4" />
+    	     <limit lower="${-pi/2}" upper="${pi/2}" effort="100" velocity="6" />
             </joint>
 
             <link name="chessaton_hand_tcp">
