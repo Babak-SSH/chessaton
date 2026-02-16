@@ -174,6 +174,7 @@ def generate_launch_description():
         # "trajectory_duration_monitoring": False,
         # "execution_duration_monitoring": False,
         # "allow_trajectory_execution": True,
+        "moveit_controller_manager": "moveit_simple_controller_manager/MoveItSimpleControllerManager",
         "moveit_manage_controllers": False,
         "trajectory_execution.allowed_execution_duration_scaling": 1.2,
         "trajectory_execution.allowed_goal_duration_margin": 0.5,
@@ -252,20 +253,24 @@ def generate_launch_description():
         parameters=[robot_description, {'use_sim_time': use_sim_time}]
     )
 
-    joint_state_broadcaster_spawner = ExecuteProcess(
-        cmd=['ros2', 'control', 'load_controller', '--set-state', 'active',
-             'joint_state_broadcaster'],
-        output='screen')
+    # controllers
+    joint_state_broadcaster_spawner=Node(
+        package="controller_manager",
+        executable="spawner",
+        arguments=["joint_state_broadcaster", "--controller-manager", "/controller_manager"],
+    )
 
-    chessaton_arm_controller_spawner = ExecuteProcess(
-        cmd=['ros2', 'control', 'load_controller', '--set-state', 'active',
-             'chessaton_arm_controller'],
-        output='screen')
+    chessaton_arm_controller_spawner=Node(
+        package="controller_manager",
+        executable="spawner",
+        arguments=["chessaton_arm_controller", "-c", "/controller_manager"],
+    )
 
-    chessaton_hand_controller_spawner = ExecuteProcess(
-        cmd=['ros2', 'control', 'load_controller', '--set-state', 'active',
-             'chessaton_hand_controller'],
-        output='screen')
+    chessaton_hand_controller_spawner=Node(
+        package="controller_manager",
+        executable="spawner",
+        arguments=["chessaton_hand_controller", "-c", "/controller_manager"],
+    )
 
     # ros2_control_node (only for fake controller)
     fake_ros2_controller_node=Node(
@@ -293,9 +298,6 @@ def generate_launch_description():
         ),
     )
 
-    # MoveIt capabilities
-    move_group_capabilities = {"capabilities": "move_group/ExecuteTaskSolutionCapability"}
-
     # move_group (with execution)
     run_move_group_node=Node(
         package="moveit_ros_move_group",
@@ -303,13 +305,11 @@ def generate_launch_description():
         output="screen",
         arguments=["--ros-args", "--log-level", log_level],
         parameters=[
-            robot_description,
             robot_description_semantic,
             robot_description_kinematics,
             joint_limits,
             planning_pipeline,
             trajectory_execution,
-            move_group_capabilities,
             planning_scene_monitor_parameters,
             moveit_controller_manager,
             octomap_config,
@@ -507,7 +507,7 @@ def generate_declared_arguments() -> List[DeclareLaunchArgument]:
         ),
         DeclareLaunchArgument(
             "world",
-            default_value=path.join(chessaton_description, "worlds", "chessaton.world"),
+            default_value=path.join(chessaton_description, "worlds", "chessaton_gz.world"),
             description="Name or filepath of world to load.",
         ),
         DeclareLaunchArgument(
