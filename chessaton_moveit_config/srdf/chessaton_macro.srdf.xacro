@@ -34,8 +34,9 @@
             <link name="right_finger"/>
         </group>
 
+        <!-- when fingers touch, gazebo can't move the fingers?-->
         <group_state name="hand_close" group="chessaton_hand">
-            <joint name="left_finger_joint" value="0.0"/>
+            <joint name="left_finger_joint" value="0.0001"/>
         </group_state>
 
         <group_state name="hand_open" group="chessaton_hand">
