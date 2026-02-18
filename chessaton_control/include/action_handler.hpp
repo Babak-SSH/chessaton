@@ -4,10 +4,10 @@
 
 #include <rclcpp/rclcpp.hpp>
 
-#include <moveit/move_group_interface/move_group_interface.h>
-#include <moveit/planning_scene_interface/planning_scene_interface.h>
-#include <moveit/planning_scene_monitor/planning_scene_monitor.h>
-#include <moveit/robot_model_loader/robot_model_loader.h>
+#include <moveit/move_group_interface/move_group_interface.hpp>
+#include <moveit/planning_scene_interface/planning_scene_interface.hpp>
+#include <moveit/planning_scene_monitor/planning_scene_monitor.hpp>
+#include <moveit/robot_model_loader/robot_model_loader.hpp>
 
 #include <moveit_visual_tools/moveit_visual_tools.h>
 
@@ -50,6 +50,7 @@ class ActionHandler {
         ActionHandler(rclcpp::Node::SharedPtr);
         void visualize_path(moveit::planning_interface::MoveGroupInterface::Plan,  geometry_msgs::msg::Point) const;
         void visualize_path(moveit::planning_interface::MoveGroupInterface::Plan,  geometry_msgs::msg::Pose) const;
+        void clear_visuals() const;
         bool home();
         bool move_to(geometry_msgs::msg::Point) const;
         bool move_to(geometry_msgs::msg::Pose) const;
