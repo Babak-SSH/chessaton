@@ -52,7 +52,7 @@
     <joint name="left_finger_joint" value="0.0001"/>
     <joint name="right_finger_joint" value="0.0001"/>
   </group_state>
-  <end_effector group="chessaton_hand" name="chessaton_eff" parent_group="chessaton_arm" parent_link="chessaton_hand_tcp"/>
+  <end_effector group="chessaton_hand" name="chessaton_eef" parent_group="chessaton_arm" parent_link="chessaton_hand_tcp"/>
   <!--DISABLE COLLISIONS- By default it is assumed that any link of the robot could potentially come into collision with any other link in the robot. This tag disables collision checking between a specified pair of links. -->
   <disable_collisions link1="chessaton_gripper" link2="chessaton_link3" reason="Never"/>
   <disable_collisions link1="chessaton_gripper" link2="chessaton_link4" reason="Adjacent"/>
