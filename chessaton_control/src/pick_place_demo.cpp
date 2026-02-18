@@ -27,8 +27,8 @@ int main(int argc, char * argv[]) {
     approach_pose.position.y += 0.04;
     approach_pose.position.z += 0.03;
     geometry_msgs::msg::Pose lift_pose = grasp_pose;
-    lift_pose.position.z += 0.1;
-    lift_pose.position.y += 0.05;
+    lift_pose.position.z += 0.165;
+    lift_pose.position.y -= 0.015;
 
     geometry_msgs::msg::Pose goal_pose;
     goal_pose.orientation.w = 1;
@@ -52,67 +52,80 @@ int main(int argc, char * argv[]) {
 
     geometry_msgs::msg::Pose table_pose;
     table_pose.orientation.w = 1.0;
-    table_pose.position.x = 0.0;
+    table_pose.position.x = 0;
     table_pose.position.y = 0.3;
     table_pose.position.z = 0.075;
 
     robot_mp.add_collision_obj(table_primitive, table_pose, table_id);
 
-    // you can uncomment the lines related to the box object collisions which we try to lift
-    // to have it as a collision object in rviz but tha flow of task sometimes will have mismatch 
-    // in collision rule and will prevent the hand to make a solution to lift the box therefore
-    // sometimes it won't be able to perform the task.
-
     // define a collision box
-    // std::string box_id = "blue_box";
+    std::string box_id = "blue_box";
 
-    // shape_msgs::msg::SolidPrimitive box_primitive;
-    // box_primitive.type = box_primitive.BOX;
-    // box_primitive.dimensions.resize(3);
-    // box_primitive.dimensions[0] = 0.026;
-    // box_primitive.dimensions[1] = 0.026;
-    // box_primitive.dimensions[2] = 0.054;
+    shape_msgs::msg::SolidPrimitive box_primitive;
+    box_primitive.type = box_primitive.BOX;
+    box_primitive.dimensions.resize(3);
+    box_primitive.dimensions[0] = 0.028;
+    box_primitive.dimensions[1] = 0.028;
+    box_primitive.dimensions[2] = 0.054;
 
-    // geometry_msgs::msg::Pose box_pose;
-    // box_pose.orientation.w = 1.0;
-    // box_pose.position.x = 0;
-    // box_pose.position.y = -0.22;
-    // box_pose.position.z = 0.04493;
+    geometry_msgs::msg::Pose box_pose;
+    box_pose.orientation.w = 1.0;
+    box_pose.position.x = 0;
+    box_pose.position.y = -0.3;
+    box_pose.position.z = 0.027;
 
-    // robot_mp.add_collision_obj(box_primitive, box_pose, box_id);
+    robot_mp.add_collision_obj(box_primitive, box_pose, box_id);
+    robot_mp.allow_collision(box_id, true);
 
     // open gripper
+    RCLCPP_INFO(Chessaton::logger, "\n-------------------------------------\nOpening Gripper.\n-------------------------------------");
     robot_mp.move_gripper("hand_open");
 
     // approach to box
+    RCLCPP_INFO(Chessaton::logger, "\n-------------------------------------\nApproaching the small box.\n-------------------------------------");
     robot_mp.move_to(approach_pose);
 
     // move tcp to box
-    // robot_mp.allow_collision(box_id, true);
+    RCLCPP_INFO(Chessaton::logger, "\n-------------------------------------\nGrasping position.\n-------------------------------------");
     robot_mp.move_to(grasp_pose);
 
     // grasp the box
-    robot_mp.move_gripper(0.014);
-    // robot_mp.attach_obj(box_id);
+    RCLCPP_INFO(Chessaton::logger, "\n-------------------------------------\nGrasping the small box.\n-------------------------------------");
+    robot_mp.move_gripper(0.013);
+    robot_mp.attach_obj(box_id);
 
     // lift the box
+    RCLCPP_INFO(Chessaton::logger, "\n-------------------------------------\nLifting the small box.\n-------------------------------------");
     robot_mp.move_to(lift_pose);
 
     // go to goal position  
+    RCLCPP_INFO(Chessaton::logger, "\n-------------------------------------\nApproaching the destination.\n-------------------------------------");
     robot_mp.move_to(approach_goal_pose);
+
+    // put down the box
+    RCLCPP_INFO(Chessaton::logger, "\n-------------------------------------\nPuting down the small box.\n-------------------------------------");
     robot_mp.move_to(goal_pose);
    
     // open the gripper to release the box
+    RCLCPP_INFO(Chessaton::logger, "\n-------------------------------------\nReleasing the small box.\n-------------------------------------");
     robot_mp.move_gripper("hand_open");
-    // robot_mp.detach_obj(box_id);
+    robot_mp.detach_obj(box_id);
+
+    // Retreat
+    RCLCPP_INFO(Chessaton::logger, "\n-------------------------------------\nRetreating from the table.\n-------------------------------------");
     robot_mp.move_to(retreat_pose);
 
     // got to home position
+    RCLCPP_INFO(Chessaton::logger, "\n-------------------------------------\nGoing back to zero position.\n-------------------------------------");
     robot_mp.home();
 
-    robot_mp.remove_obj(table_id);
+    RCLCPP_INFO(Chessaton::logger, "\n-------------------------------------\nEnd of the task.\n-------------------------------------");
 
+    robot_mp.clear_visuals();
+    robot_mp.remove_obj(table_id);
+    robot_mp.remove_obj(box_id);
     executor.remove_node(node); 
+
     // Shutdown ROS
     rclcpp::shutdown();
     return 0;
