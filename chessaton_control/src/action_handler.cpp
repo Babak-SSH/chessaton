@@ -34,7 +34,7 @@ void ActionHandler::visualize_path(moveit::planning_interface::MoveGroupInterfac
     visual_tools.publishSphere(pos, rvt::ORANGE);
     // visual_tools.publishAxisLabeled(pos, "pos1");
     visual_tools.publishText(text_pose, "Pose_Goal", rvt::WHITE, rvt::MEDIUM);
-    visual_tools.publishTrajectoryLine(plan.trajectory_, joint_model_group, rvt::PURPLE);
+    visual_tools.publishTrajectoryLine(plan.trajectory, joint_model_group, rvt::PURPLE);
     visual_tools.trigger();
     /* Sleep to give Rviz time to visualize the plan. */
     sleep(1.0);
@@ -44,8 +44,7 @@ void ActionHandler::visualize_path(moveit::planning_interface::MoveGroupInterfac
     moveit_visual_tools::MoveItVisualTools visual_tools(node, "chessaton_link0", "move_group_visual",
                                                         move_group_interface_arm->getRobotModel());
 
-    visual_tools.deleteAllMarkers();
-
+    clear_visuals();
     const moveit::core::JointModelGroup* joint_model_group = move_group_interface_arm->getCurrentState()->getJointModelGroup(PLANNING_GROUP_ARM);
 
     Eigen::Isometry3d text_pose = Eigen::Isometry3d::Identity();
@@ -59,10 +58,18 @@ void ActionHandler::visualize_path(moveit::planning_interface::MoveGroupInterfac
     visual_tools.publishSphere(pose, rvt::ORANGE);
     visual_tools.publishAxisLabeled(pose, "pose1");
     visual_tools.publishText(text_pose, "Pose_Goal", rvt::WHITE, rvt::MEDIUM);
-    visual_tools.publishTrajectoryLine(plan.trajectory_, joint_model_group, rvt::PURPLE);
+    visual_tools.publishTrajectoryLine(plan.trajectory, joint_model_group, rvt::PURPLE);
     visual_tools.trigger();
     /* Sleep to give Rviz time to visualize the plan. */
     sleep(1.0);
+}
+
+void ActionHandler::clear_visuals() const {
+    moveit_visual_tools::MoveItVisualTools visual_tools(node, "chessaton_link0", "move_group_visual",
+                                                        move_group_interface_arm->getRobotModel());
+
+    visual_tools.deleteAllMarkers();
+    visual_tools.trigger();
 }
 
 bool ActionHandler::home() {
@@ -90,9 +97,12 @@ bool ActionHandler::move_to(geometry_msgs::msg::Point pos) const {
     RCLCPP_INFO(logger, "Initial pos: %f %f %f", current_pose.pose.position.x, current_pose.pose.position.y, current_pose.pose.position.z);
 
     // Plan the move
+    move_group_interface_arm->setWorkspace(-1.0, -1.0, 0.0, 1.0, 1.0, 2.0);
+    move_group_interface_arm->setPlannerId("RRTConnectkConfigDefault");
     move_group_interface_arm->setPlanningTime(60);
     move_group_interface_arm->setPositionTarget(pos.x, pos.y, pos.z);
-    move_group_interface_arm->setGoalTolerance(0.002);
+    move_group_interface_arm->setGoalPositionTolerance(0.001);
+
     moveit::planning_interface::MoveGroupInterface::Plan my_plan;
     auto const success = static_cast<bool>(move_group_interface_arm->plan(my_plan));
 
@@ -116,9 +126,13 @@ bool ActionHandler::move_to(geometry_msgs::msg::Pose pose) const {
     RCLCPP_INFO(logger, "Initial pos: %f %f %f orientation: %f %f %f", current_pose.pose.position.x, current_pose.pose.position.y, current_pose.pose.position.z, current_pose.pose.orientation.x, current_pose.pose.orientation.y, current_pose.pose.orientation.z);
 
     // Plan the move
+    move_group_interface_arm->setWorkspace(-1.0, -1.0, 0.0, 1.0, 1.0, 2.0);
+    move_group_interface_arm->setPlannerId("RRTConnectkConfigDefault");
     move_group_interface_arm->setPlanningTime(60);
     move_group_interface_arm->setPoseTarget(pose);
-    move_group_interface_arm->setGoalTolerance(0.001);
+    move_group_interface_arm->setGoalOrientationTolerance(0.2);
+    move_group_interface_arm->setGoalPositionTolerance(0.002);
+
     moveit::planning_interface::MoveGroupInterface::Plan my_plan;
     auto const success = static_cast<bool>(move_group_interface_arm->plan(my_plan));
 
@@ -140,13 +154,15 @@ bool ActionHandler::move_gripper(double goal) const {
     moveit::core::RobotStatePtr current_state = move_group_interface_hand->getCurrentState(10);
 
     // Plan the move
-    moveit::planning_interface::MoveGroupInterface::Plan my_plan;
+    move_group_interface_hand->setWorkspace(-1.0, -1.0, 0.0, 1.0, 1.0, 2.0);
     move_group_interface_hand->setPlanningTime(60);
+
+    moveit::planning_interface::MoveGroupInterface::Plan my_plan;
     current_state->copyJointGroupPositions(joint_model_group, joint_group_positions);
 
     // Opposite directions
-    joint_group_positions[0] = goal;
-    joint_group_positions[1] = -goal;
+    joint_group_positions[0] = goal/2;
+    joint_group_positions[1] = goal/2;
     move_group_interface_hand->setJointValueTarget(joint_group_positions);
 
     auto const success = static_cast<bool>(move_group_interface_hand->plan(my_plan));
@@ -163,9 +179,11 @@ bool ActionHandler::move_gripper(double goal) const {
 
 bool ActionHandler::move_gripper(std::string state) const {
     // Plan the move
-    moveit::planning_interface::MoveGroupInterface::Plan my_plan;
+    move_group_interface_hand->setWorkspace(-1.0, -1.0, 0.0, 1.0, 1.0, 2.0);
     move_group_interface_hand->setPlanningTime(60);
     move_group_interface_hand->setJointValueTarget(move_group_interface_hand->getNamedTargetValues(state));
+
+    moveit::planning_interface::MoveGroupInterface::Plan my_plan;
     auto const success = static_cast<bool>(move_group_interface_hand->plan(my_plan));
 
     // Execute the plan
