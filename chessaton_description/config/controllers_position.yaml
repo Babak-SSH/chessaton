@@ -11,13 +11,15 @@ controller_manager:
       type: joint_trajectory_controller/JointTrajectoryController
 
     chessaton_hand_controller:
-      # type: joint_trajectory_controller/JointTrajectoryController
+      type: joint_trajectory_controller/JointTrajectoryController
 
       # even so parallel gripper works in DART physic engine but it shows an error
       # when launching it becuase DART doesn't support closed loops. to go around 
       # the error, the physic engine could be set to bullet and configured based 
       # on that for more info refer to this issue https://github.com/ros-controls/gz_ros2_control/issues/340
-      type: parallel_gripper_action_controller/GripperActionController 
+      # Also it hasn't been properly implemented in moveit2 project for more information 
+      # refer to bug report: https://github.com/moveit/moveit2/issues/3017
+      # type: parallel_gripper_action_controller/GripperActionController 
 
 chessaton_arm_controller:
   ros__parameters:
@@ -39,7 +41,38 @@ chessaton_arm_controller:
       - position
       - velocity
 
-    state_publish_rate: 200.0
+    state_publish_rate: 100.0
+    action_monitor_rate: 20.0
+
+    # When set to true, the controller will not use any feedback from the system
+    # (e.g., joint positions, velocities, efforts) to compute the control commands.
+    interpolate_from_desired_state: true
+
+    # When set to true, it allows the controller to integrate the trajectory goals it receives.
+    # This means that if the goal trajectory only specifies positions, the controller will
+    # numerically integrate the positions to compute the velocities and accelerations required
+    # to follow the trajectory.
+    allow_integration_in_goal_trajectories: true
+    allow_partial_joints_goal: false
+
+    # Allow non-zero velocity at the end of the trajectory
+    allow_nonzero_velocity_at_trajectory_end: true
+
+    constraints:
+      stopped_velocity_tolerance: 0.01
+      goal_time: 0.0 # Defaults to 0.0 (start immediately)
+
+chessaton_hand_controller:
+  ros__parameters:
+    joints:
+      - left_finger_joint
+      - right_finger_joint
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+      - velocity
+    state_publish_rate: 50.0
     action_monitor_rate: 20.0
 
     # When set to true, the controller will not use any feedback from the system
@@ -62,28 +95,9 @@ chessaton_arm_controller:
 
 # chessaton_hand_controller:
 #   ros__parameters:
-#     joints:
-#       - left_finger_joint
-#       # - right_finger_joint
-#     command_interfaces:
-#       - position
-#     state_interfaces:
-#       - position
-#       - velocity
-#     state_publish_rate: 100.0
 #     action_monitor_rate: 20.0
-    # allow_partial_joints_goal: false
-    # constraints:
-    #   stopped_velocity_tolerance: 0.2
-    #   goal_time: 0.0
-    #   left_finger_joint: { trajectory: 0.2, goal: 0.1 }
-    #   right_finger_joint: { trajectory: 0.2, goal: 0.1 }
-
-chessaton_hand_controller:
-  ros__parameters:
-    action_monitor_rate: 20.0
-    allow_stalling: false
-    goal_tolerance: 0.001
-    joint: left_finger_joint
-    stall_timeout: 1.0
-    stall_velocity_threshold: 0.001
+#     allow_stalling: false
+#     goal_tolerance: 0.001
+#     joint: left_finger_joint
+#     stall_timeout: 1.0
+#     stall_velocity_threshold: 0.001

@@ -530,7 +530,7 @@
       <axis>
         <xyz>0 1 0</xyz>
         <limit>
-          <lower>0.0001</lower>
+          <lower>0</lower>
           <upper>0.023</upper>
           <effort>100</effort>
           <velocity>0.20000000000000001</velocity>
@@ -602,13 +602,8 @@
       <child>right_finger</child>
       <axis>
         <xyz>0 -1 0</xyz>
-        <mimic joint='left_finger_joint'>
-          <multiplier>1</multiplier>
-          <offset>0</offset>
-          <reference>0</reference>
-        </mimic>
         <limit>
-          <lower>0.0001</lower>
+          <lower>0</lower>
           <upper>0.023</upper>
           <effort>100</effort>
           <velocity>0.20000000000000001</velocity>

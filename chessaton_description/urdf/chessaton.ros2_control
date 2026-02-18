@@ -17,7 +17,8 @@
      command_interface:=position
      initial_positions_file:=${default_initial_positions_file}
     ">
-        <xacro:property name="initial_positions" value="${xacro.load_yaml(initial_positions_file)['initial_joint_positions']['chessaton_arm']}"/>
+        <xacro:property name="initial_positions_arm" value="${xacro.load_yaml(initial_positions_file)['initial_joint_positions']['chessaton_arm']}"/>
+        <xacro:property name="initial_positions_hand" value="${xacro.load_yaml(initial_positions_file)['initial_joint_positions']['chessaton_hand']}"/>
 
         <ros2_control name="RobotSystem" type="system">
             <hardware>
@@ -46,7 +47,7 @@
                 <command_interface name="effort"/>
               </xacro:if>
               <state_interface name="position">
-                <param name="initial_value">${initial_positions['joint1']}</param>
+                <param name="initial_value">${initial_positions_arm['joint1']}</param>
               </state_interface>
               <state_interface name="velocity"/>
               <state_interface name="effort"/>
@@ -63,7 +64,7 @@
                 <command_interface name="effort"/>
               </xacro:if>
               <state_interface name="position">
-                <param name="initial_value">${initial_positions['joint2']}</param>
+                <param name="initial_value">${initial_positions_arm['joint2']}</param>
               </state_interface>
               <state_interface name="velocity"/>
               <state_interface name="effort"/>
@@ -80,7 +81,7 @@
                 <command_interface name="effort"/>
               </xacro:if>
               <state_interface name="position">
-                <param name="initial_value">${initial_positions['joint3']}</param>
+                <param name="initial_value">${initial_positions_arm['joint3']}</param>
               </state_interface>
               <state_interface name="velocity"/>
               <state_interface name="effort"/>
@@ -97,7 +98,7 @@
                 <command_interface name="effort"/>
               </xacro:if>
               <state_interface name="position">
-                <param name="initial_value">${initial_positions['joint4']}</param>
+                <param name="initial_value">${initial_positions_arm['joint4']}</param>
               </state_interface>
               <state_interface name="velocity"/>
               <state_interface name="effort"/>
@@ -114,7 +115,7 @@
                   <command_interface name="effort"/>
                 </xacro:if>
                 <state_interface name="position">
-                  <param name="initial_value">${initial_positions['joint4']}</param>
+                  <param name="initial_value">${initial_positions_arm['joint4']}</param>
                 </state_interface>
                 <state_interface name="velocity"/>
                 <state_interface name="effort"/>
@@ -131,7 +132,7 @@
                   <command_interface name="effort"/>
                 </xacro:if>
                 <state_interface name="position">
-                  <param name="initial_value">${initial_positions['joint4']}</param>
+                  <param name="initial_value">${initial_positions_arm['joint4']}</param>
                 </state_interface>
                 <state_interface name="velocity"/>
                 <state_interface name="effort"/>
@@ -148,7 +149,7 @@
                 <command_interface name="effort"/>
               </xacro:if>
               <state_interface name="position">
-                <param name="initial_value">${initial_positions['joint1']}</param>
+                <param name="initial_value">${initial_positions_hand['joint1']}</param>
               </state_interface>
               <state_interface name="velocity"/>
               <state_interface name="effort"/>
@@ -157,7 +158,7 @@
             <joint name="right_finger_joint">
                 <!-- <param name="mimic">left_finger_joint</param>
                 <param name="multiplier">-1</param> -->
-              <!-- <xacro:if value="${'position' in command_interface}">
+              <xacro:if value="${'position' in command_interface}">
                 <command_interface name="position"/>
               </xacro:if>
               <xacro:if value="${'velocity' in command_interface}">
@@ -165,9 +166,9 @@
               </xacro:if>
               <xacro:if value="${'effort' in command_interface}">
                 <command_interface name="effort"/>
-              </xacro:if> -->
+              </xacro:if>
               <state_interface name="position">
-                <param name="initial_value">${initial_positions['joint2']}</param>
+                <param name="initial_value">${initial_positions_hand['joint2']}</param>
               </state_interface>
               <state_interface name="velocity"/>
               <state_interface name="effort"/>

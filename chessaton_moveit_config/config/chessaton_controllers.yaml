@@ -23,15 +23,15 @@ chessaton_arm_controller:
     - chessaton_hand_tcp_roll_virtual_joint
     - chessaton_hand_tcp_yaw_virtual_joint
 
-# chessaton_hand_controller:
-#   type: FollowJointTrajectory
-#   action_ns: follow_joint_trajectory
-#   joints:
-#     - left_finger_joint
-    # - right_finger_joint
-
 chessaton_hand_controller:
-  type: ParallelGripperCommand
-  action_ns: gripper_cmd
+  type: FollowJointTrajectory
+  action_ns: follow_joint_trajectory
   joints:
     - left_finger_joint
+    - right_finger_joint
+
+# chessaton_hand_controller:
+#   type: ParallelGripperCommand
+#   action_ns: gripper_cmd
+#   joints:
+#     - left_finger_joint

@@ -37,10 +37,12 @@
         <!-- when fingers touch, gazebo can't move the fingers?-->
         <group_state name="hand_close" group="chessaton_hand">
             <joint name="left_finger_joint" value="0.0001"/>
+            <joint name="right_finger_joint" value="0.0001"/>
         </group_state>
 
         <group_state name="hand_open" group="chessaton_hand">
             <joint name="left_finger_joint" value="0.02"/>
+            <joint name="right_finger_joint" value="0.02"/>
         </group_state>
 
         <group name="chessaton_arm_hand">
@@ -55,7 +57,8 @@
             <joint name="chessaton_joint4" value="0" />
             <joint name="chessaton_hand_tcp_roll_virtual_joint" value="0" />
             <joint name="chessaton_hand_tcp_yaw_virtual_joint" value="0" />
-            <joint name="left_finger_joint" value="0"/>
+            <joint name="left_finger_joint" value="0.0001"/>
+            <joint name="right_finger_joint" value="0.0001"/>
         </group_state>
 
         <end_effector name="chessaton_eff" parent_link="chessaton_hand_tcp" group="chessaton_hand" parent_group="chessaton_arm"/>
