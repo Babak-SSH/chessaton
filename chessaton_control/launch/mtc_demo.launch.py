@@ -237,40 +237,25 @@ def generate_launch_description():
     robot_state_publisher=Node(
         package="robot_state_publisher",
         executable="robot_state_publisher",
-        output="screen",
+        output="log",
         arguments=["--ros-args", "--log-level", log_level],
         parameters=[robot_description, {'use_sim_time': use_sim_time}]
     )
 
-    joint_state_broadcaster_spawner=Node(
-        package="controller_manager",
-        executable="spawner",
-        arguments=["joint_state_broadcaster", "--controller-manager", "/controller_manager"],
-    )
+    joint_state_broadcaster_spawner = ExecuteProcess(
+        cmd=['ros2', 'control', 'load_controller', '--set-state', 'active',
+             'joint_state_broadcaster'],
+        output='screen')
 
-    joint_trajectory_controller_spawner=Node(
-        package="controller_manager",
-        executable="spawner",
-        arguments=["chessaton_arm_controller", "-c", "/controller_manager"],
-    )
+    chessaton_arm_controller_spawner = ExecuteProcess(
+        cmd=['ros2', 'control', 'load_controller', '--set-state', 'active',
+             'chessaton_arm_controller'],
+        output='screen')
 
-    chessaton_hand_controller_spawner=Node(
-        package="controller_manager",
-        executable="spawner",
-        arguments=["chessaton_hand_controller", "-c", "/controller_manager"],
-    )
-
-    # left_finger_controller_spawner = Node(
-    #     package="controller_manager",
-    #     executable="spawner",
-    #     arguments=["chessaton_finger_left_controller", "-c", "/controller_manager"],
-    # )
-
-    # right_finger_controller_spawner = Node(
-    #     package="controller_manager",
-    #     executable="spawner",
-    #     arguments=["chessaton_finger_right_controller", "-c", "/controller_manager"],
-    # )
+    chessaton_hand_controller_spawner = ExecuteProcess(
+        cmd=['ros2', 'control', 'load_controller', '--set-state', 'active',
+             'chessaton_hand_controller'],
+        output='screen')
 
     # ros2_control_node (only for fake controller)
     fake_ros2_controller_node=Node(
@@ -383,38 +368,9 @@ def generate_launch_description():
             fake_ros2_controller_node,
 
             # ROS2 Controllers:
-            joint_state_broadcaster_spawner,
-            RegisterEventHandler(
-                OnProcessExit(
-                    target_action = joint_state_broadcaster_spawner,
-                    on_exit = [
-                        joint_trajectory_controller_spawner,
-                    ]
-                )
-            ),
-            RegisterEventHandler(
-                OnProcessExit(
-                    target_action = joint_trajectory_controller_spawner,
-                    on_exit = [
-                        # left_finger_controller_spawner,
-                        chessaton_hand_controller_spawner,
-                    ]
-                )
-            ),
-            RegisterEventHandler(
-                OnProcessExit(
-                    target_action = chessaton_hand_controller_spawner,
-                    on_exit = [
-                        TimerAction(
-                            period=5.0,
-                            actions=[
-                                rviz_node_full,
-                                run_move_group_node
-                            ]
-                        ),
-                    ]
-                )
-            ),
+            # joint_state_broadcaster_spawner,
+            rviz_node_full,
+            run_move_group_node,
             mtc_pick_place_demo,
         ]
     )
