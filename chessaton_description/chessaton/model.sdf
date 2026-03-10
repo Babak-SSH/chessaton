@@ -65,7 +65,7 @@
           <noise>
             <type>gaussian</type>
             <mean>0</mean>
-            <stddev>0.0070000000000000001</stddev>
+            <stddev>0</stddev>
           </noise>
         </camera>
       </sensor>
