@@ -108,9 +108,6 @@ int main(int argc, char * argv[]) {
     robot_mp.remove_obj(box_id);
     executor.remove_node(node); 
 
-    // got to home position
-    robot_mp.home();
-
     // Shutdown ROS
     rclcpp::shutdown();
     return 0;
