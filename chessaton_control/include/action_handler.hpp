@@ -48,6 +48,7 @@ class ActionHandler {
         std::string PLANNING_GROUP_ARM_HAND = "chessaton_arm_hand";
 
         ActionHandler(rclcpp::Node::SharedPtr);
+        void visualize_pose(geometry_msgs::msg::Pose) const;
         void visualize_path(moveit::planning_interface::MoveGroupInterface::Plan,  geometry_msgs::msg::Point) const;
         void visualize_path(moveit::planning_interface::MoveGroupInterface::Plan,  geometry_msgs::msg::Pose) const;
         void clear_visuals() const;

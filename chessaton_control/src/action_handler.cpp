@@ -15,6 +15,26 @@ ActionHandler::ActionHandler(rclcpp::Node::SharedPtr newNode) {
     move_group_interface_arm_hand = new moveit::planning_interface::MoveGroupInterface(node, PLANNING_GROUP_ARM_HAND);
 }
 
+void ActionHandler::visualize_pose(geometry_msgs::msg::Pose pose) const {
+    moveit_visual_tools::MoveItVisualTools visual_tools(node, "chessaton_link0", "move_group_visual",
+                                                        move_group_interface_arm->getRobotModel());
+
+    Eigen::Isometry3d text_pose = Eigen::Isometry3d::Identity();
+    text_pose.translation().x() = pose.position.x+0.01;
+    text_pose.translation().y() = pose.position.y+0.01;
+    text_pose.translation().z() = pose.position.z+0.02;
+
+    RCLCPP_INFO(logger, "goal pos: %f %f %f orientation: %f %f %f %f", pose.position.x, pose.position.y, pose.position.z, pose.orientation.x, pose.orientation.y, pose.orientation.z, pose.orientation.w);
+
+    // Visualizing plans
+    visual_tools.publishSphere(pose, rvt::ORANGE);
+    visual_tools.publishAxisLabeled(pose, "pose1");
+    visual_tools.publishText(text_pose, "Pose_Goal", rvt::WHITE, rvt::MEDIUM);
+    visual_tools.trigger();
+    /* Sleep to give Rviz time to visualize the plan. */
+    sleep(1.0);
+}
+
 void ActionHandler::visualize_path(moveit::planning_interface::MoveGroupInterface::Plan plan, geometry_msgs::msg::Point pos) const {
     moveit_visual_tools::MoveItVisualTools visual_tools(node, "chessaton_link0", "move_group_visual",
                                                         move_group_interface_arm->getRobotModel());
@@ -132,6 +152,8 @@ bool ActionHandler::move_to(geometry_msgs::msg::Pose pose) const {
     move_group_interface_arm->setPoseTarget(pose);
     move_group_interface_arm->setGoalOrientationTolerance(0.2);
     move_group_interface_arm->setGoalPositionTolerance(0.002);
+
+    ActionHandler::visualize_pose(pose);
 
     moveit::planning_interface::MoveGroupInterface::Plan my_plan;
     auto const success = static_cast<bool>(move_group_interface_arm->plan(my_plan));
