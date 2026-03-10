@@ -16,7 +16,10 @@ from launch.actions import (
 )
 from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.conditions import IfCondition
+from launch.conditions import (
+    IfCondition,
+    UnlessCondition,
+)
 from launch.substitutions import (
     Command,
     FindExecutable,
@@ -29,6 +32,11 @@ from launch_ros.substitutions import FindPackageShare
 
 
 def generate_launch_description():
+    rviz_path = path.join(
+                get_package_share_directory("chessaton_control"),
+                "rviz",
+                )
+
     # Declare all launch arguments
     declared_arguments = generate_declared_arguments()
 
@@ -40,9 +48,7 @@ def generate_launch_description():
     prefix = LaunchConfiguration("prefix")
     ros2_control = LaunchConfiguration("ros2_control")
     ros2_control_plugin = LaunchConfiguration("ros2_control_plugin")
-    ros2_control_command_interface = LaunchConfiguration(
-        "ros2_control_command_interface"
-    )
+    ros2_control_command_interface = LaunchConfiguration("ros2_control_command_interface")
     gazebo_sim = LaunchConfiguration("gazebo_sim")
     world = LaunchConfiguration("world")
     gz_gui_config = LaunchConfiguration("gz_gui_config")
@@ -55,7 +61,10 @@ def generate_launch_description():
     use_sim_time = LaunchConfiguration("use_sim_time")
     log_level = LaunchConfiguration("log_level")
     use_camera = LaunchConfiguration("use_camera")
+    enable_octomap = LaunchConfiguration("enable_octomap")
     demo_program = LaunchConfiguration("demo_program")
+    enable_service = LaunchConfiguration("enable_service")
+    service_node = LaunchConfiguration("service_node")
 
     # URDF
     robot_description_content = Command(
@@ -188,10 +197,14 @@ def generate_launch_description():
     # Trajectory execution
     trajectory_execution = {
         # "allow_trajectory_execution": True,
-        "moveit_manage_controllers": False,
+        # "moveit_manage_controllers": False,
         # "publish_monitored_planning_scene": True,
         # "capabilities": "move_group/ApplyPlanningSceneService move_group/ClearOctomapService move_group/MoveGroupCartesianPathService move_group/MoveGroupExecuteService move_group/MoveGroupExecuteTrajectoryAction move_group/MoveGroupGetPlanningSceneService move_group/MoveGroupKinematicsService move_group/MoveGroupMoveAction move_group/MoveGroupPlanService move_group/MoveGroupQueryPlannersService move_group/MoveGroupStateValidationService move_group/TfPublisher pilz_industrial_motion_planner/MoveGroupSequenceAction pilz_industrial_motion_planner/MoveGroupSequenceService",
         # "moveit_controller_manager": "moveit_simple_controller_manager/MoveItSimpleControllerManager",
+        "allow_trajectory_execution": True,
+        "moveit_manage_controllers": True,
+        "publish_monitored_planning_scene": True,
+        "capabilities": "move_group/ApplyPlanningSceneService move_group/ClearOctomapService move_group/MoveGroupExecuteTrajectoryAction move_group/MoveGroupGetPlanningSceneService move_group/MoveGroupKinematicsService move_group/MoveGroupMoveAction move_group/MoveGroupPlanService move_group/MoveGroupQueryPlannersService move_group/MoveGroupStateValidationService move_group/TfPublisher",
         "trajectory_execution.allowed_execution_duration_scaling": 1.2,
         "trajectory_execution.allowed_goal_duration_margin": 0.5,
         "trajectory_execution.allowed_start_tolerance": 0.01,
@@ -214,8 +227,8 @@ def generate_launch_description():
 
     # sensors
     octomap_config = {'octomap_frame': 'camera_link_optical', 
-                      'octomap_resolution': 0.02,
-                      'max_range': 6.0} 
+                      'octomap_resolution': 0.005,
+                      'max_range': 5.0} 
     octomap_updater_config = load_yaml(moveit_config_package, "config/sensor_3d.yaml")
 
     # List of processes to be executed
@@ -314,8 +327,29 @@ def generate_launch_description():
         ),
     )
 
-    # move_group (with execution)
-    run_move_group_node=Node(
+    # move_group
+    move_group_node=Node(
+        package="moveit_ros_move_group",
+        executable="move_group",
+        output="screen",
+        arguments=["--ros-args", "--log-level", log_level],
+        parameters=[
+            robot_description,
+            robot_description_semantic,
+            robot_description_kinematics,
+            joint_limits,
+            planning_pipeline,
+            trajectory_execution,
+            planning_scene_monitor_parameters,
+            moveit_controller_manager,
+            {"use_sim_time": use_sim_time},
+            {"ros__console_logger_level": "debug"},
+        ],
+        condition=UnlessCondition(enable_octomap),
+    )
+
+    # move_group + octomap
+    move_group_octomap_node=Node(
         package="moveit_ros_move_group",
         executable="move_group",
         output="screen",
@@ -334,10 +368,16 @@ def generate_launch_description():
             {"use_sim_time": use_sim_time},
             {"ros__console_logger_level": "debug"},
         ],
+        condition=IfCondition(
+            PythonExpression([
+                '"', use_camera, '" == "true" and "',
+                enable_octomap, '" == "true"'
+            ])
+        ),
     )
 
     # move_servo
-    run_move_servo_node=Node(
+    move_servo_node=Node(
         package="moveit_servo",
         executable="servo_node_main",
         output="log",
@@ -363,7 +403,7 @@ def generate_launch_description():
         output="log",
         arguments=[
             "--display-config",
-            rviz_config,
+            PathJoinSubstitution([rviz_path, rviz_config]),
             "--ros-args",
             "--log-level",
             log_level,
@@ -377,21 +417,6 @@ def generate_launch_description():
             {"use_sim_time": use_sim_time},
         ],
         condition=IfCondition(enable_rviz),
-    )
-
-    # Pick Place Demo node
-    demo_program_node = Node(
-        package="chessaton_control",
-        executable= demo_program,
-        output="screen",
-        parameters=[
-            robot_description,
-            robot_description_semantic,
-            robot_description_kinematics,
-            planning_pipeline,
-            joint_limits,
-            {'use_sim_time': use_sim_time},
-        ],
     )
 
     bridge_params = path.join(get_package_share_directory("chessaton_description"),'config','gz_bridge.yaml')
@@ -413,6 +438,36 @@ def generate_launch_description():
             '/my_camera/image',
         ],
         condition=IfCondition(use_camera),
+    )
+
+    # Pick Place Demo node
+    demo_program_node = Node(
+        package="chessaton_control",
+        executable= demo_program,
+        output="screen",
+        parameters=[
+            robot_description,
+            robot_description_semantic,
+            robot_description_kinematics,
+            planning_pipeline,
+            joint_limits,
+            {'use_sim_time': use_sim_time},
+        ],
+    )
+    # service program node
+    service_node = Node(
+        package="chessaton_control",
+        executable=service_node,
+        output="screen",
+        parameters=[
+            robot_description,
+            robot_description_semantic,
+            robot_description_kinematics,
+            planning_pipeline,
+            joint_limits,
+            {'use_sim_time': use_sim_time},
+        ],
+        condition=IfCondition(enable_service)
     )
 
     return LaunchDescription(declared_arguments+
@@ -454,13 +509,22 @@ def generate_launch_description():
                             period=2.0,
                             actions=[
                                 rviz_node_full,
-                                run_move_group_node
+                                move_group_node,
+                                move_group_octomap_node,
                             ]
                         ),
                     ]
                 )
             ),
-            demo_program_node,
+
+            service_node,
+            
+            TimerAction(
+                period=3.0,
+                actions=[
+                    demo_program_node,
+                ]
+            ),
         ]
     )
 
@@ -571,15 +635,13 @@ def generate_declared_arguments() -> List[DeclareLaunchArgument]:
             description="Gazeb GUI config.",
         ),
         DeclareLaunchArgument(
-            "enable_rviz", default_value="true", description="Flag to enable RViz2."
+            "enable_rviz",
+            default_value="true",
+            description="Flag to enable RViz2."
         ),
         DeclareLaunchArgument(
             "rviz_config",
-            default_value=path.join(
-                get_package_share_directory("chessaton_control"),
-                "rviz",
-                "movep_demo.rviz",
-            ),
+            default_value="movep_demo.rviz",
             description="Path to configuration for RViz2.",
         ),
         DeclareLaunchArgument(
@@ -598,8 +660,23 @@ def generate_declared_arguments() -> List[DeclareLaunchArgument]:
             description="If true, add camera to scene",
         ),
         DeclareLaunchArgument(
+            "enable_octomap",
+            default_value="false",
+            description="If true, enable octomap generation and visualization of moveit2",
+        ),
+        DeclareLaunchArgument(
             "demo_program",
             default_value="pick_place_demo",
             description="name of the demo program to run.",
+        ),
+        DeclareLaunchArgument(
+            "enable_service",
+            default_value="false",
+            description="enable running the service node,",
+        ),
+        DeclareLaunchArgument(
+            "service_node",
+            default_value="find_object_position_node",
+            description="a node providing a service for clients.",
         ),
     ]
