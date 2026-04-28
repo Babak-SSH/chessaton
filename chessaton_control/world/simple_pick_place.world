@@ -29,22 +29,11 @@
       </plugin>
 
       <scene>
-        <ambient>0.4 0.4 0.4 1</ambient>
-        <background>0.7 0.7 0.7 1</background>
+        <ambient>0.35 0.38 0.42 1</ambient>
+        <background>0.45 0.48 0.52 1</background>
         <shadows>1</shadows>
+        <grid>false</grid>
       </scene>
-
-      <!-- <audio>
-        <device>default</device>
-      </audio> -->
-
-      <!-- <spherical_coordinates>
-        <surface_model>EARTH_WGS84</surface_model>
-        <latitude_deg>0</latitude_deg>
-        <longitude_deg>0</longitude_deg>
-        <elevation>0</elevation>
-        <heading_deg>0</heading_deg>
-      </spherical_coordinates> -->
 
       <light type="directional" name="sun">
         <cast_shadows>true</cast_shadows>
@@ -60,14 +49,6 @@
         <direction>-0.5 0.1 -0.9</direction>
       </light>
 
-      <gui fullscreen='0'>
-        <camera name='user_camera'>
-          <pose>1.4 -0.7 1.85 0.0 0.85 2.5</pose>
-          <view_controller>orbit</view_controller>
-          <projection_type>perspective</projection_type>
-        </camera>
-      </gui>
-
     <model name="ground_plane">
       <static>true</static>
       <link name="link">
@@ -75,7 +56,7 @@
           <geometry>
             <plane>
               <normal>0 0 1</normal>
-              <size>100 100</size>
+              <size>5 5</size>
             </plane>
           </geometry>
         </collision>
@@ -83,13 +64,21 @@
           <geometry>
             <plane>
               <normal>0 0 1</normal>
-              <size>100 100</size>
+              <size>5 5</size>
             </plane>
           </geometry>
           <material>
-            <ambient>0.8 0.8 0.8 1</ambient>
-            <diffuse>0.8 0.8 0.8 1</diffuse>
-            <specular>0.8 0.8 0.8 1</specular>
+            <ambient>0.45 0.42 0.40 1.0</ambient>  
+            <diffuse>0.55 0.52 0.50 1.0</diffuse>  
+            <specular>0.1 0.1 0.1 1.0</specular>
+            <emissive>0 0 0 1</emissive>
+            <pbr>
+              <metal>
+                <albedo_map>0.4 0.5 0.7 1.0</albedo_map>
+                <metalness>0.0</metalness>
+                <roughness>0.8</roughness>
+              </metal>
+            </pbr>
           </material>
         </visual>
       </link>

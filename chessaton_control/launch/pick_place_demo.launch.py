@@ -556,6 +556,7 @@ Generate list of all launch arguments that are declared for this launch script.
 """
 def generate_declared_arguments() -> List[DeclareLaunchArgument]:
     chessaton_description = get_package_share_directory('chessaton_description')
+    chessaton_control = get_package_share_directory('chessaton_control')
 
     return [
         # Locations of robot resources
@@ -604,12 +605,12 @@ def generate_declared_arguments() -> List[DeclareLaunchArgument]:
         ),
         DeclareLaunchArgument(
             "world",
-            default_value=path.join(get_package_share_directory('chessaton_control'), "world", "simple_pick_place.world"),
+            default_value=path.join(chessaton_control, "world", "simple_pick_place.world"),
             description="Name or filepath of world to load.",
         ),
         DeclareLaunchArgument(
             "gz_gui_config",
-            default_value=path.join(chessaton_description, "worlds", "chessaton_gui.config"),
+            default_value=path.join(chessaton_control, "world", "pick_place_gui.config"),
             description="Gazeb GUI config.",
         ),
         DeclareLaunchArgument(
