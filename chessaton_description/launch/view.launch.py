@@ -4,6 +4,7 @@
 from os import path
 from typing import List
 
+import yaml
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
@@ -24,6 +25,7 @@ def generate_launch_description() -> LaunchDescription:
     # Get substitution for all arguments
     description_package = LaunchConfiguration("description_package")
     description_filepath = LaunchConfiguration("description_filepath")
+    moveit_config_package = "chessaton_moveit_config"
     name = LaunchConfiguration("name")
     prefix = LaunchConfiguration("prefix")
     ros2_control = LaunchConfiguration("ros2_control")
@@ -62,47 +64,79 @@ def generate_launch_description() -> LaunchDescription:
     )
     robot_description = {"robot_description": robot_description_content}
 
-    # List of nodes to be launched
-    nodes = [
-        # robot_state_publisher
-        Node(
-            package="robot_state_publisher",
-            executable="robot_state_publisher",
-            output="log",
-            arguments=["--ros-args", "--log-level", log_level],
-            parameters=[robot_description, {"use_sim_time": use_sim_time}],
-        ),
-        # rviz2
-        Node(
-            package="rviz2",
-            executable="rviz2",
-            output="log",
-            arguments=[
-                "--display-config",
-                rviz_config,
-                "--ros-args",
-                "--log-level",
-                log_level,
-            ],
-            parameters=[{"use_sim_time": use_sim_time}],
-        ),
-        # joint_state_publisher_gui
-        Node(
-            package="joint_state_publisher_gui",
-            executable="joint_state_publisher_gui",
-            output="log",
-            arguments=["--ros-args", "--log-level", log_level],
-            parameters=[{"use_sim_time": use_sim_time}],
-        ),
-    ]
+    # Joint limits
+    joint_limits = {
+        "robot_description_planning": load_yaml(
+            moveit_config_package, path.join("config", "joint_limits.yaml")
+        )
+    }
 
-    return LaunchDescription(declared_arguments + nodes)
+    # Nodes
 
+    # robot_state_publisher
+    robot_state_publisher = Node(
+        package="robot_state_publisher",
+        executable="robot_state_publisher",
+        output="log",
+        arguments=["--ros-args", "--log-level", log_level],
+        parameters=[robot_description, {"use_sim_time": use_sim_time}],
+    )
+    # rviz2
+    rviz_node = Node(
+        package="rviz2",
+        executable="rviz2",
+        output="log",
+        arguments=[
+            "--display-config",
+            rviz_config,
+            "--ros-args",
+            "--log-level",
+            log_level,
+        ],
+        parameters=[
+            robot_description,
+            {"use_sim_time": use_sim_time}
+        ],
+    )
+    # joint_state_publisher_gui
+    joint_state_publisher_gui = Node(
+        package="joint_state_publisher_gui",
+        executable="joint_state_publisher_gui",
+        output="log",
+        arguments=["--ros-args", "--log-level", log_level],
+        parameters=[{"use_sim_time": use_sim_time}],
+    )
 
+    return LaunchDescription(declared_arguments + 
+        [
+            robot_state_publisher,
+            rviz_node,
+            joint_state_publisher_gui
+        ]
+    )
+
+"""
+Load yaml configuration based on package name and file path relative to its share.
+"""
+def load_yaml(package_name: str, file_path: str):
+    package_path = get_package_share_directory(package_name)
+    absolute_file_path = path.join(package_path, file_path)
+    return parse_yaml(absolute_file_path)
+
+"""
+Parse yaml from file, given its absolute file path.
+"""
+def parse_yaml(absolute_file_path: str):
+    try:
+        with open(absolute_file_path, "r") as file:
+            return yaml.safe_load(file)
+    except EnvironmentError:
+        return None
+
+"""
+Generate list of all launch arguments that are declared for this launch script.
+"""
 def generate_declared_arguments() -> List[DeclareLaunchArgument]:
-    """
-    Generate list of all launch arguments that are declared for this launch script.
-    """
 
     return [
         # Location of xacro/URDF to visualise
