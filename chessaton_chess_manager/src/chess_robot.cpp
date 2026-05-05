@@ -36,10 +36,10 @@ int main(int argc, char * argv[]) {
 
     while (!client->wait_for_service(std::chrono::seconds(1))) {
       if (!rclcpp::ok()) {
-        RCLCPP_ERROR(rclcpp::get_logger("rclcpp"), "Interrupted while waiting for the service. Exiting.");
+        RCLCPP_ERROR(rclcpp::get_logger("chess_robot"), "Interrupted while waiting for the service. Exiting.");
         return 0;
       }
-      RCLCPP_INFO(rclcpp::get_logger("rclcpp"), "service not available, waiting again...");
+      RCLCPP_INFO(rclcpp::get_logger("chess_robot"), "service not available, waiting again...");
     }
 
     auto result = client->async_send_request(request);
@@ -47,6 +47,7 @@ int main(int argc, char * argv[]) {
     Chessaton::ChessHandler robotCH(robotMP, START_FEN);
     bool game = true;
 
+    RCLCPP_INFO(rclcpp::get_logger("chess_robot"), "\n-------------------------------------\nStarting the Game!!!\n-------------------------------------");
     while (game) {
         std::string best_move = robotCH.get_engine_move(node, 11);
         if (!best_move.find("end")) {
@@ -56,10 +57,13 @@ int main(int argc, char * argv[]) {
         robotCH.make_move(best_move);
     }
 
+    RCLCPP_INFO(rclcpp::get_logger("chess_robot"), "Game Finished!");
     request->active = false;
     result = client->async_send_request(request);
 
-    // shutdown ROS
+    // shutdown node
     rclcpp::shutdown();
+
+    RCLCPP_INFO(rclcpp::get_logger("chess_robot"), "Shutdown Complete!");
     return 0;
 }
