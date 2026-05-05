@@ -605,7 +605,7 @@ def generate_declared_arguments() -> List[DeclareLaunchArgument]:
         ),
         DeclareLaunchArgument(
             "world",
-            default_value=path.join(chessaton_control, "world", "simple_pick_place.world"),
+            default_value=path.join(chessaton_control, "world", "simple_pick_place"),
             description="Name or filepath of world to load.",
         ),
         DeclareLaunchArgument(
