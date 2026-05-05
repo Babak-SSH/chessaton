@@ -74,6 +74,7 @@ class ChessHandler {
         // rotations of gripper
         /// TODO: convert it to a function.
         geometry_msgs::msg::Quaternion gripperQ90;
+        geometry_msgs::msg::Quaternion gripperQ80;
         geometry_msgs::msg::Quaternion gripperQ70;
         geometry_msgs::msg::Quaternion gripperQ60;
         geometry_msgs::msg::Quaternion gripperQ45;
