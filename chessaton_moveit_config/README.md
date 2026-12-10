@@ -1,8 +1,10 @@
 # chessaton_moveit_config
 
+Chessaton's Moveit2 stack related configurations.
+
 ```bash
 .
-├── CMakeLists.txt                          # colcon-enabled cmake recipe
+├── CMakeLists.txt
 ├── config                                  # [dir] config files for moveit2
 │   ├── chessaton_controllers.yaml          # configuration of Ros2 controllers for different command interfaces
 │   ├── joint_limits.yaml                   # velocity and acceleration limits
@@ -11,28 +13,39 @@
 │   ├── ompl_planning.yaml                  # ompl planner configurations
 │   ├── sensor_3d.yaml                      # octomap settings
 │   └── servo.yaml                          # configuration for moveit_servo
-├── launch                                  # [dir] Ros2 launch scripts
-│   └── chessaton.launch.py                 # launch script for configuring motion planning, rviz, gazebo and movegroup
-├── package.xml                             # Ros2 package metadata
+├── launch                                  
+│   └── chessaton.launch.py                 # launch script for motion planning, rviz, gazebo and movegroup
+├── package.xml                             
 ├── README.md
-├── rviz                                    # [dir] rviz setups
+├── rviz                                    
 │   └── moveit.rviz                         #rviz2 stup for moveit2 stack
-├── scripts                                 # [dir] Additional scripts
+├── scripts                                 
 │   └── xacro2srdf.bash                     # convert xacro to srdf
-└── srdf                                    # [dir] srdf description (xacro)
+└── srdf                                    
     ├── chessaton_macro.srdf.xacro          # macro for srdf 
     ├── chessaton.srdf                      # semantic information about the robot structure
     └── chessaton.srdf.xacro                # main srdf file
 ```
 
-- kinematics_4dof.yaml is the kinematic solver produced by ikfast which have some problems when used with moveit2, because moveit2 is made for arms with 6 and higher dof. to overcome this issue for now, two virtual (fake) joints have been added to hand section (yaw and roll) to be able to use 6dof kinematic solvers.
+- kinematics_4dof.yaml is the kinematic solver produced by ikfast which have some problems when used with moveit2, because moveit2 is made for arms with 6 and higher dof. to overcome this issue, two virtual (fake) joints have been added to hand section (yaw and roll) to be able to use 6dof kinematic solvers.
 
-TODO: fix 4dof kinematic solver
-## nodes
+## Launch files
 
+### `chessaton_moveit_config`
+Launches Gazebo simulation with Moveit2 Stack in rviz to control the arm.
+
+**Usage:**
 ```bash
-ros2 launch chessaton_moveit_config chessaton.launch.py use_camera:=false
+ros2 launch chessaton_moveit_config chessaton.launch.py
 ```
+
+<details>
+<summary>Parameters</summary>
+
+- use_camera: false (default)
+
+for full list of parameters refer to launch files.
+</details>
 
 <div>
     <div align="center">
