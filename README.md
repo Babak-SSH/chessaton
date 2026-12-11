@@ -35,7 +35,7 @@ The robotic manipulator hardware is controlled using micro-ros + esp32 + pca9685
 cd chessaton
 docker compose build
 docker compose up -d chessaton-nvidia
-docker exec -it ros_humble_nvidia /bin/bash
+docker exec -it chessaton_jazzy_nvidia /bin/bash
 ```
 to enable Nvidia GPU:
 #### Linux:
