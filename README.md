@@ -9,6 +9,8 @@ This ROS package contains the motion planning stack and chess interface (which u
 The associated simulation environment in Gazebo includes a chess-board and its pieces with the same size as their real-life counterparts, and to simulate grasping, [gazebo_grasp_plugin](https://github.com/JenniferBuehler/gazebo-pkgs/tree/master/gazebo_grasp_plugin) is used.
 The robotic manipulator hardware is controlled using micro-ros + esp32 + pca9685.
 
+This branch is on ROS Jazzy and Gazebo Harmonic. For ROS Humble refer to this [branch](https://github.com/Babak-SSH/chessaton/tree/ROS2_Humble-Gazebo_Fortress)
+
 <p align="center">
     <a href="https://youtu.be/DYEWLB1PKyM" target="_blank" rel="noopener noreferrer">
         <img  src="https://markdown-videos-api.jorgenkh.no/url?url=https://youtu.be/DYEWLB1PKyM.gif" alt=" chessaton - 4dof robotic arm playing chess (moveit2 + micro-ros) " title=" chessaton - 4dof robotic arm playing chess (moveit2 + micro-ros) "/>
