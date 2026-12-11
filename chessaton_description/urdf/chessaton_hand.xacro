@@ -4,9 +4,7 @@
     xmlns:controller="http://playerstage.sourceforge.net/gazebo/xmlschema/#controller"
     xmlns:interface="http://playerstage.sourceforge.net/gazebo/xmlschema/#interface"
     name="chessaton">
-    <xacro:macro name="chessaton_hand" params="
-        virtual_dof
-    ">
+    <xacro:macro name="chessaton_hand" params="virtual_dof">
     	<link name="chessaton_gripper">
     		<visual>
     			<origin xyz="0 0 0" rpy="0 0 0" />
@@ -37,12 +35,12 @@
     	</link>
 
     	<joint name="left_finger_joint" type="prismatic">
-    		<origin xyz="0 0 0" rpy="0 0 0" />
+    		<origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0" />
     		<parent link="chessaton_gripper" />
     		<child link="left_finger" />
     		<axis xyz="0 1 0" />
-    		<dynamics damping="1.0" friction="1.0" />
-    		<limit lower="0" upper="0.023" effort="100" velocity="0.01" />
+    		<dynamics damping="0.3" friction="0.4"/>
+    		<limit lower="0.0" upper="0.023" effort="100" velocity="0.2" />
     	</joint>
 
     	<link name="left_finger">
@@ -78,12 +76,13 @@
     	</link>
 
     	<joint name="right_finger_joint" type="prismatic">
-    		<origin xyz="0 0 0" rpy="0 0 0" />
+            <!-- <mimic joint="left_finger_joint" multiplier="1" offset="0"/> -->
+    		<origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0" />
     		<parent link="chessaton_gripper" />
     		<child link="right_finger" />
-    		<axis xyz="0 1 0" />
-    		<dynamics damping="1.0" friction="1.0" />
-    		<limit lower="-0.023" upper="0" effort="100" velocity="0.01" />
+    		<axis xyz="0 -1 0" />
+    		<dynamics damping="0.3" friction="0.4"/>
+    		<limit lower="0.0" upper="0.023" effort="100" velocity="0.2" />
     	</joint>
 
     	<link name="right_finger">
@@ -120,8 +119,8 @@
                 <child link="chessaton_hand_tcp_roll"/>
                 <origin rpy="0 0 0" xyz="0.03 0 0"/>
                 <axis xyz="-1 0 0" />
-    		    <dynamics damping="1.0" friction="1.0" />
-    	        <limit lower="${-pi/2}" upper="${pi/2}" effort="0" velocity="6" />
+    		    <dynamics damping="0.3" friction="0.4" />
+    	        <limit lower="${-pi/2}" upper="${pi/2}" effort="100" velocity="6" />
             </joint>
 
             <link name="chessaton_hand_tcp_roll">
@@ -156,8 +155,8 @@
                 <child link="chessaton_hand_tcp_yaw"/>
                 <origin rpy="0 0 0" xyz="0 0 0"/>
                 <axis xyz="0 0 -1" />
-    		<dynamics damping="1.0" friction="1.0" />
-    	     <limit lower="${-pi/2}" upper="${pi/2}" effort="0" velocity="6" />
+    		<dynamics damping="0.3" friction="0.4" />
+    	     <limit lower="${-pi/2}" upper="${pi/2}" effort="100" velocity="6" />
             </joint>
 
             <link name="chessaton_hand_tcp">

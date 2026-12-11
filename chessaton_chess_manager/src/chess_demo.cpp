@@ -1,5 +1,6 @@
 #include "action_handler.hpp"
 #include "position.hpp"
+#include <sys/types.h>
 
 
 int main(int argc, char * argv[]) {
@@ -47,7 +48,8 @@ int main(int argc, char * argv[]) {
     float goalZ = 0.18;
     float retreatZ = 0.24;
     float retreatX = 0.05;
-    float graspWidth = 0.003;
+    float graspWidth = 0.0034;
+    float handOpen = 0.02;
 
     int start = a8;
     int end = h8;
@@ -79,43 +81,61 @@ int main(int argc, char * argv[]) {
         retreat_pose.position.x -= retreatX;
         retreat_pose.orientation = gripper45;
 
+        RCLCPP_INFO(Chessaton::logger, "\n-------------------------------------\nMoving piece: %s -> %s\n-------------------------------------", IdxToStr[i].c_str(), IdxToStr[i+1].c_str());
+
         // open gripper
-        robot_mp.move_gripper(0.01);
+        RCLCPP_INFO(Chessaton::logger, "\n-------------------------------------\nOpening Gripper.\n-------------------------------------");
+        robot_mp.move_gripper(handOpen);
         sleep(0.5);
 
         // approach to chess piece 
+        RCLCPP_INFO(Chessaton::logger, "\n-------------------------------------\nApproaching the piece.\n-------------------------------------");
         robot_mp.move_to(approach_grasp_pose);
         sleep(0.5);
 
         // move tcp to chess piece
+        RCLCPP_INFO(Chessaton::logger, "\n-------------------------------------\nGrasping position.\n-------------------------------------");
         robot_mp.move_to(grasp_pose);
         sleep(0.5);
 
         // grasp the chess piece
+        RCLCPP_INFO(Chessaton::logger, "\n-------------------------------------\nGrasping the piece.\n-------------------------------------");
         robot_mp.move_gripper(graspWidth);
         sleep(0.5);
 
         // lift the chess piece 
+        RCLCPP_INFO(Chessaton::logger, "\n-------------------------------------\nLifting the piece.\n-------------------------------------");
         robot_mp.move_to(lift_pose);
         sleep(0.5);
 
         // go to goal position  
+        RCLCPP_INFO(Chessaton::logger, "\n-------------------------------------\nApproaching the destination.\n-------------------------------------");
         robot_mp.move_to(approach_goal_pose);
         sleep(0.5);
+
+        // put down the piece
+        RCLCPP_INFO(Chessaton::logger, "\n-------------------------------------\nPuting down the piece.\n-------------------------------------");
         robot_mp.move_to(goal_pose);
         sleep(0.5);
    
         // open the gripper to release the chess piece
-        robot_mp.move_gripper(0.01);
+        RCLCPP_INFO(Chessaton::logger, "\n-------------------------------------\nReleasing the piece.\n-------------------------------------");
+        robot_mp.move_gripper(handOpen);
         sleep(0.5);
 
         // retreat from goal pose
+        RCLCPP_INFO(Chessaton::logger, "\n-------------------------------------\nRetreating from the table.\n-------------------------------------");
         robot_mp.move_to(retreat_pose);
         sleep(0.5);
     }
 
     // got to home position
+    RCLCPP_INFO(Chessaton::logger, "\n-------------------------------------\nGoing back to zero(home) position.\n-------------------------------------");
     robot_mp.home();
+
+    RCLCPP_INFO(Chessaton::logger, "\n-------------------------------------\nEnd of the task.\n-------------------------------------");
+    robot_mp.clear_visuals();
+    executor.remove_node(node); 
 
     // Shutdown ROS
     rclcpp::shutdown();

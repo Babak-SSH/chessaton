@@ -15,6 +15,11 @@ ChessHandler::ChessHandler(const ActionHandler& newRobotMP, std::string fen) : r
     gripperQ90.z = 0;
     gripperQ90.w = 0.707107;
 
+    gripperQ80.x = 0;
+    gripperQ80.y = 0.6428;
+    gripperQ80.z = 0;
+    gripperQ80.w = 0.7660;
+
     gripperQ70.x = 0;
     gripperQ70.y = 0.573576436;
     gripperQ70.z = 0;
@@ -52,6 +57,7 @@ std::string ChessHandler::get_engine_move(rclcpp::Node::SharedPtr node, int dept
       node->create_client<chessaton_interfaces::srv::GetBestMove>("get_best_move");
 
     auto request = std::make_shared<chessaton_interfaces::srv::GetBestMove::Request>();
+
     request->fen = startFen;
     request->moves = moves;
     request->depth = depth;
@@ -59,16 +65,16 @@ std::string ChessHandler::get_engine_move(rclcpp::Node::SharedPtr node, int dept
     // wait to recieve the bestmove from chess engine
     while (!client->wait_for_service(std::chrono::seconds(1))) {
       if (!rclcpp::ok()) {
-        RCLCPP_ERROR(rclcpp::get_logger("rclcpp"), "Interrupted while waiting for the service. Exiting.");
+        RCLCPP_ERROR(rclcpp::get_logger("get_engine_move"), "Interrupted while waiting for the service. Exiting.");
         return 0;
       }
-      RCLCPP_INFO(rclcpp::get_logger("rclcpp"), "service not available, waiting again...");
+      RCLCPP_INFO(rclcpp::get_logger("get_engine_move"), "service not available, waiting again...");
     }
 
     auto result = client->async_send_request(request);
     std::string best_move = result.get()->best_move;
 
-    RCLCPP_INFO(rclcpp::get_logger("rclcpp"), "best move: %s", best_move.c_str());
+    RCLCPP_INFO(rclcpp::get_logger("get_engine_move"), "best move: %s", best_move.c_str());
     return best_move;
 }
 
@@ -194,27 +200,35 @@ void ChessHandler::pick_piece(int sq, std::string pType) {
     center_pose.position.x = centerX;
     center_pose.position.z = centerZ;
 
+    RCLCPP_INFO(rclcpp::get_logger("chess_handler"), "\n\t\t-------------------------------------\n\t\t-------------------------------------\n\t\tPicking up the piece.\n\t\t-------------------------------------\n\t\t-------------------------------------");
+
     // open gripper
+    RCLCPP_INFO(rclcpp::get_logger("chess_handler"), "\n\t\t-------------------------------------\n\t\tOpening Gripper.\n\t\t-------------------------------------");
     robotMP.move_gripper(graspOpen);
     sleep(0.5);
 
     // approach to chess piece 
+    RCLCPP_INFO(rclcpp::get_logger("chess_handler"), "\n\t\t-------------------------------------\n\t\tApproaching the piece.\n\t\t-------------------------------------");
     robotMP.move_to(approach_grasp_pose);
     sleep(0.5);
 
     // move tcp to chess piece
+    RCLCPP_INFO(rclcpp::get_logger("chess_handler"), "\n\t\t-------------------------------------\n\t\tGrasping position.\n\t\t-------------------------------------");
     robotMP.move_to(grasp_pose);
     sleep(0.5);
 
     // grasp the chess piece
+    RCLCPP_INFO(rclcpp::get_logger("chess_handler"), "\n\t\t-------------------------------------\n\t\tGrasping the piece.\n\t\t-------------------------------------");
     robotMP.move_gripper(graspWidth[pType]);
     sleep(0.5);
 
     // lift the chess piece 
+    RCLCPP_INFO(rclcpp::get_logger("chess_handler"), "\n\t\t-------------------------------------\n\t\tLifting the piece.\n\t\t-------------------------------------");
     robotMP.move_to(lift_pose);
     sleep(0.5);
 
     // move above the center of board
+    RCLCPP_INFO(rclcpp::get_logger("chess_handler"), "\n\t\t-------------------------------------\n\t\tMove to Center.\n\t\t-------------------------------------");
     robotMP.move_to(center_pose);
     sleep(0.5);
 }
@@ -246,21 +260,30 @@ void ChessHandler::put_piece(int sq, std::string pType) {
     center_pose.position.x = centerX;
     center_pose.position.z = centerZ;
 
+    RCLCPP_INFO(rclcpp::get_logger("chess_handler"), "\n\t\t-------------------------------------\n\t\t-------------------------------------\n\t\tPutting down the piece.\n\t\t-------------------------------------\n\t\t-------------------------------------");
+
     // go to goal position  
+    RCLCPP_INFO(rclcpp::get_logger("chess_handler"), "\n\t\t-------------------------------------\n\t\tApproaching the target square.\n\t\t-------------------------------------");
     robotMP.move_to(approach_goal_pose);
     sleep(0.5);
+
+    // put down the piece
+    RCLCPP_INFO(rclcpp::get_logger("chess_handler"), "\n\t\t-------------------------------------\n\t\tPuting down the piece.\n\t\t-------------------------------------");
     robotMP.move_to(goal_pose);
     sleep(0.5);
    
     // open the gripper to release the chess piece
+    RCLCPP_INFO(rclcpp::get_logger("chess_handler"), "\n\t\t-------------------------------------\n\t\tReleasing the piece.\n\t\t-------------------------------------");
     robotMP.move_gripper(graspOpen);
     sleep(0.5);
 
     // retreat from goal pose
+    RCLCPP_INFO(rclcpp::get_logger("chess_handler"), "\n\t\t-------------------------------------\n\t\tRetreating from the table.\n\t\t-------------------------------------");
     robotMP.move_to(retreat_pose);
     sleep(0.5);
 
     // move above the center of board
+    RCLCPP_INFO(rclcpp::get_logger("chess_handler"), "\n\t\t-------------------------------------\n\t\tMove to Center.\n\t\t-------------------------------------");
     robotMP.move_to(center_pose);
     sleep(0.5);
 }
@@ -288,40 +311,61 @@ void ChessHandler::make_move(std::string move) {
 
     // check castling
     if (mInfo.castling) {
+        RCLCPP_INFO(rclcpp::get_logger("chess_handler"), "\n-------------------------------------\nPerforming Castling: %s <-> %s\n-------------------------------------", IdxToStr[mInfo.source].c_str(), IdxToStr[mInfo.target].c_str());
         if (mInfo.source == e1) {
             if (mInfo.target == c1) {
-                pick_piece(a1, "r");
+                remove_piece(a1, "r");
+                pick_piece(mInfo.source, ps);
+                put_piece(mInfo.target, ps);
+                pick_piece(rSq, "r");
+                rSq--;
                 put_piece(d1, "r");
             } else if (mInfo.target == g1) {
-                pick_piece(h1, "r");
+                remove_piece(h1, "r");
+                pick_piece(mInfo.source, ps);
+                put_piece(mInfo.target, ps);
+                pick_piece(rSq, "r");
+                rSq--;
                 put_piece(f1, "r");
             }
         }
         else if (mInfo.source == e8) {
             if (mInfo.target == c8) {
-                pick_piece(a8, "r");
+                remove_piece(a8, "r");
+                pick_piece(mInfo.source, ps);
+                put_piece(mInfo.target, ps);
+                pick_piece(rSq, "r");
+                rSq--;
                 put_piece(d8, "r");
             } else if (mInfo.target == g8) {
-                pick_piece(h8, "r");
+                remove_piece(h8, "r");
+                pick_piece(mInfo.source, ps);
+                put_piece(mInfo.target, ps);
+                pick_piece(rSq, "r");
+                rSq--;
                 put_piece(f8, "r");
             }
         }
-    } else {
-        // check captures
-        if (mInfo.capture) {
-            // check enpassant
+    } else if (mInfo.capture) {
             if (mInfo.enpassant) {
+                RCLCPP_INFO(rclcpp::get_logger("chess_handler"), "\n-------------------------------------\nPerforming Enpassant move: %s -> %s(X%s)\n-------------------------------------", IdxToStr[mInfo.source].c_str(), IdxToStr[mInfo.target].c_str(), IdxToStr[mInfo.en_sqr].c_str());
                 remove_piece(mInfo.en_sqr, pt);
             } else {
+                RCLCPP_INFO(rclcpp::get_logger("chess_handler"), "\n-------------------------------------\nPerforming Capture move: %s X %s\n-------------------------------------", IdxToStr[mInfo.source].c_str(), IdxToStr[mInfo.target].c_str());
                 remove_piece(mInfo.target, pt);
             }
-        }
+            pick_piece(mInfo.source, ps);
+            put_piece(mInfo.target, ps);
+    } else {
+        // move piece
+        RCLCPP_INFO(rclcpp::get_logger("chess_handler"), "\n-------------------------------------\nPerforming move: %s -> %s\n-------------------------------------", IdxToStr[mInfo.source].c_str(), IdxToStr[mInfo.target].c_str());
+        pick_piece(mInfo.source, ps);
+        put_piece(mInfo.target, ps);
     }
-    // move piece
-    pick_piece(mInfo.source, ps);
-    put_piece(mInfo.target, ps);
+
     // check promotion
     if (mInfo.promotion != "-") {
+        RCLCPP_INFO(rclcpp::get_logger("chess_handler"), "\n-------------------------------------\nPerforming Promotion move: %s -> %s\n-------------------------------------", IdxToStr[mInfo.source].c_str(), IdxToStr[mInfo.target].c_str());
         // TODO: currently only one queen promotion is available.
         promote_piece(mInfo.source, ps, side, "q");
     }

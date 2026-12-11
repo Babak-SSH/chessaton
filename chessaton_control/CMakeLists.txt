@@ -14,7 +14,7 @@ find_package(ament_cmake REQUIRED)
 find_package(chessaton_description REQUIRED)
 find_package(chessaton_moveit_config REQUIRED)
 find_package(chessaton_interfaces REQUIRED)
-find_package(chessaton_chessaton_arm_ikfast_plugin REQUIRED)
+# find_package(chessaton_chessaton_arm_ikfast_plugin REQUIRED)
 
 find_package(moveit_task_constructor_core REQUIRED)
 find_package(moveit_ros_planning_interface REQUIRED)
@@ -70,18 +70,48 @@ install(
   RUNTIME DESTINATION bin
 )
 
-add_executable(find_object_position src/find_object_position.cpp)
-target_compile_features(find_object_position PUBLIC c_std_99 cxx_std_17)  # Require C99 and C++17
+add_library(find_object_position SHARED src/find_object_position.cpp) 
 ament_target_dependencies(find_object_position
   "rclcpp"
   "chessaton_interfaces"
   "image_transport"
+  "message_filters"
   "cv_bridge"
   "tf2_ros"
   "tf2_geometry_msgs"
   "OpenCV"
 )
-install(TARGETS find_object_position 
+ament_export_libraries(find_object_position)
+ament_export_include_directories(include)
+
+install(
+  DIRECTORY include/
+  DESTINATION include
+)
+
+install(
+  TARGETS find_object_position
+  LIBRARY DESTINATION lib
+  ARCHIVE DESTINATION lib
+  RUNTIME DESTINATION bin
+)
+
+add_executable(find_object_position_node src/find_object_position_node.cpp src/find_object_position.cpp)
+target_include_directories(find_object_position_node PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include>)
+target_compile_features(find_object_position_node PUBLIC c_std_99 cxx_std_17)  # Require C99 and C++17
+ament_target_dependencies(find_object_position_node
+  "rclcpp"
+  "chessaton_interfaces"
+  "image_transport"
+  "message_filters"
+  "cv_bridge"
+  "tf2_ros"
+  "tf2_geometry_msgs"
+  "OpenCV"
+)
+install(TARGETS find_object_position_node 
   RUNTIME DESTINATION lib/${PROJECT_NAME})
 
 add_executable(pick_place_opencv_demo src/pick_place_opencv_demo.cpp src/action_handler.cpp)

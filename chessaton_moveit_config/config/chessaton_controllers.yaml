@@ -1,17 +1,15 @@
 # MoveIt uses this configuration for controller management
-trajectory_execution:
-  allowed_execution_duration_scaling: 1.2
-  allowed_goal_duration_margin: 0.5
-  allowed_start_tolerance: 0.01
-  trajectory_duration_monitoring: true
+# trajectory_execution:
+#   allowed_execution_duration_scaling: 1.2
+#   allowed_goal_duration_margin: 0.5
+#   allowed_start_tolerance: 0.01
+  # trajectory_duration_monitoring: false
 
 moveit_controller_manager: moveit_simple_controller_manager/MoveItSimpleControllerManager
 
 controller_names:
   - chessaton_arm_controller
   - chessaton_hand_controller
-  # - chessaton_finger_left_controller
-  # - chessaton_finger_right_controller
 
 chessaton_arm_controller:
   type: FollowJointTrajectory
@@ -28,22 +26,12 @@ chessaton_arm_controller:
 chessaton_hand_controller:
   type: FollowJointTrajectory
   action_ns: follow_joint_trajectory
-  default: true
   joints:
     - left_finger_joint
     - right_finger_joint
 
-
-# chessaton_finger_left_controller:
+# chessaton_hand_controller:
+#   type: ParallelGripperCommand
 #   action_ns: gripper_cmd
-#   type: GripperCommand
-#   default: true
 #   joints:
 #     - left_finger_joint
-
-# chessaton_finger_right_controller:
-#   action_ns: gripper_cmd
-#   type: GripperCommand
-#   default: true
-#   joints:
-#     - right_finger_joint

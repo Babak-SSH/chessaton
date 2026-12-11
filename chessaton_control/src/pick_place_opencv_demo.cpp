@@ -19,9 +19,7 @@ public:
 
     void init(std::string service) {
         client = node->create_client<ServiceT>(service);
-        std::cout << "created?" << std::endl;
         client->wait_for_service();
-        std::cout << "yup created" << std::endl;
     }
 
     ResponseT sendRequest(const RequestT &req) {
@@ -30,7 +28,8 @@ public:
 
     ResponseT sendRequest(const std::shared_ptr<RequestT> &req_ptr) {
         auto future_result = client->async_send_request(req_ptr);
-        if (rclcpp::spin_until_future_complete(node, future_result) != rclcpp::FutureReturnCode::SUCCESS) {
+        auto status = rclcpp::spin_until_future_complete(node, future_result);
+        if (status != rclcpp::FutureReturnCode::SUCCESS) {
             RCLCPP_INFO(rclcpp::get_logger("rclcpp"), "request failed.");
         }
         auto result = *future_result.get();
@@ -102,56 +101,47 @@ int main(int argc, char * argv[]) {
     geometry_msgs::msg::Pose retreat_pose = goal_pose;
     retreat_pose.position.y -= 0.08;
 
-    // define a collision box
-    std::string box_id = "blue_box";
-
-    shape_msgs::msg::SolidPrimitive box_primitive;
-    box_primitive.type = box_primitive.BOX;
-    box_primitive.dimensions.resize(3);
-    box_primitive.dimensions[0] = 0.028;
-    box_primitive.dimensions[1] = 0.028;
-    box_primitive.dimensions[2] = 0.054;
-
-    geometry_msgs::msg::Pose box_pose;
-    box_pose.orientation.w = 1.0;
-    box_pose.position.x = 0;
-    box_pose.position.y = -0.30;
-    box_pose.position.z = 0.045;
-
-    robot_mp.add_collision_obj(box_primitive, box_pose, box_id);
-    robot_mp.allow_collision(box_id, true);
-
     // open gripper
+    RCLCPP_INFO(Chessaton::logger, "\n-------------------------------------\nOpening Gripper.\n-------------------------------------");
     robot_mp.move_gripper("hand_open");
 
     // approach to box
+    RCLCPP_INFO(Chessaton::logger, "\n-------------------------------------\nApproaching the small box.\n-------------------------------------");
     robot_mp.move_to(approach_pose);
 
     // move tcp to box
+    RCLCPP_INFO(Chessaton::logger, "\n-------------------------------------\nGrasping position.\n-------------------------------------");
     robot_mp.move_to(grasp_pose);
 
     // grasp the box
+    RCLCPP_INFO(Chessaton::logger, "\n-------------------------------------\nGrasping the small box.\n-------------------------------------");
     robot_mp.move_gripper(0.014);
 
-    robot_mp.attach_obj(box_id);
-
     // lift the box
+    RCLCPP_INFO(Chessaton::logger, "\n-------------------------------------\nLifting the small box.\n-------------------------------------");
     robot_mp.move_to(lift_pose);
 
     // go to goal position
+    RCLCPP_INFO(Chessaton::logger, "\n-------------------------------------\nApproaching the destination.\n-------------------------------------");
     robot_mp.move_to(approach_goal_pose);
     robot_mp.move_to(goal_pose);
 
     // open the gripper to release the box
+    RCLCPP_INFO(Chessaton::logger, "\n-------------------------------------\nReleasing the small box.\n-------------------------------------");
     robot_mp.move_gripper("hand_open");
-    robot_mp.detach_obj(box_id);
-    robot_mp.remove_obj(box_id);
+
+    // Retreat
+    RCLCPP_INFO(Chessaton::logger, "\n-------------------------------------\nRetreating from the table.\n-------------------------------------");
     robot_mp.move_to(retreat_pose);
 
-    robot_mp.move_to(retreat_pose);
+    // clear rviz visuals
+    robot_mp.clear_visuals();
 
     // got to home position
+    RCLCPP_INFO(Chessaton::logger, "\n-------------------------------------\nGoing back to zero position.\n-------------------------------------");
     robot_mp.home();
+
+    RCLCPP_INFO(Chessaton::logger, "\n-------------------------------------\nEnd of the task.\n-------------------------------------");
 
     // Shutdown ROS
     rclcpp::shutdown();

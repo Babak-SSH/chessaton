@@ -20,6 +20,7 @@ from launch.substitutions import (
 from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
 
+
 def generate_launch_description() -> LaunchDescription:
     # Declare all launch arguments
     declared_arguments = generate_declared_arguments()
@@ -36,8 +37,10 @@ def generate_launch_description() -> LaunchDescription:
         "ros2_control_command_interface"
     )
     world = LaunchConfiguration("world")
+    gz_gui_config = LaunchConfiguration("gz_gui_config")
     model = LaunchConfiguration("model")
     rviz_config = LaunchConfiguration("rviz_config")
+    ros_gz_bridge_config = LaunchConfiguration("ros_gz_bridge_config")
     use_sim_time = LaunchConfiguration("use_sim_time")
     ign_verbosity = LaunchConfiguration("ign_verbosity")
     log_level = LaunchConfiguration("log_level")
@@ -81,19 +84,14 @@ def generate_launch_description() -> LaunchDescription:
         PythonLaunchDescriptionSource(
             PathJoinSubstitution(
                 [
-                    FindPackageShare("gazebo_ros"),
+                    FindPackageShare("ros_gz_sim"),
                     "launch",
-                    "gazebo.launch.py",
+                    "gz_sim.launch.py",
                 ]
             )
         ),
-                launch_arguments={'world': world}.items(),
+        launch_arguments={'gz_args':[world, ' -r -v3 --gui-config ', gz_gui_config], 'on_exit_shutdown': 'true'}.items(),
     )
-
-    # gazebo = ExecuteProcess(
-    #         cmd=['gazebo', '--verbose', '-s', 'libgazebo_ros_factory.so',  '-s', 'libgazebo_ros_init.so', world],
-    #         output='screen'
-    #     )
 
     # robot state publisher
     node_robot_state_publisher=Node(
@@ -103,21 +101,24 @@ def generate_launch_description() -> LaunchDescription:
         arguments=["--ros-args", "--log-level", log_level],
         parameters=[robot_description, {'use_sim_time': use_sim_time}]
     )
+
     # spawning robot in gazebo
     spawn_entity=Node(
-        package='gazebo_ros',
-        executable='spawn_entity.py',
+        package='ros_gz_sim',
+        executable='create',
         arguments=['-topic', 'robot_description',
-                   '-entity', 'chessaton'],
-        output='screen')
+                   '-name', 'chessaton'],
+        output='screen',
+    )
 
-    joint_state_controller_spawner=Node(
+    # controllers
+    joint_state_broadcaster_spawner=Node(
         package="controller_manager",
         executable="spawner",
         arguments=["joint_state_broadcaster", "--controller-manager", "/controller_manager"],
     )
 
-    joint_trajectory_controller_spawner=Node(
+    chessaton_arm_controller_spawner=Node(
         package="controller_manager",
         executable="spawner",
         arguments=["chessaton_arm_controller", "-c", "/controller_manager"],
@@ -129,39 +130,50 @@ def generate_launch_description() -> LaunchDescription:
         arguments=["chessaton_hand_controller", "-c", "/controller_manager"],
     )
 
-    # left_finger_controller_spawner = Node(
-    #     package="controller_manager",
-    #     executable="spawner",
-    #     arguments=["chessaton_finger_left_controller", "-c", "/controller_manager"],
-    # )
+    # Bridge ROS topics and Gazebo messages for establishing communication
+    ros_gz_bridge = Node(
+        package="ros_gz_bridge",
+        executable="parameter_bridge",
+        parameters=[{
+            'config_file': ros_gz_bridge_config,
+        }],
+        output='screen'
+    )
 
-    # right_finger_controller_spawner = Node(
-    #     package="controller_manager",
-    #     executable="spawner",
-    #     arguments=["chessaton_finger_right_controller", "-c", "/controller_manager"],
-    # )
-        
+    # Includes optimizations to minimize latency and bandwidth when streaming image data
+    ros_gz_image_bridge = Node(
+        package='ros_gz_image',
+        executable='image_bridge',
+        arguments=[
+            '/my_camera/depth_image',
+            '/my_camera/image',
+        ],
+        condition=IfCondition(use_camera),
+    )
+
     return LaunchDescription(declared_arguments+[
 
         gazebo, 
         node_robot_state_publisher,
         spawn_entity,
+        ros_gz_bridge,
+        ros_gz_image_bridge,
 
         RegisterEventHandler(
-            event_handler=OnProcessExit(
-                target_action=spawn_entity,
-                on_exit=[joint_state_controller_spawner],
+            event_handler = OnProcessExit(
+                target_action = spawn_entity,
+                on_exit = [joint_state_broadcaster_spawner],
             )
         ),
         RegisterEventHandler(
-            event_handler=OnProcessExit(
-                target_action=joint_state_controller_spawner,
-                on_exit=[joint_trajectory_controller_spawner],
+            event_handler = OnProcessExit(
+                target_action = joint_state_broadcaster_spawner,
+                on_exit = [chessaton_arm_controller_spawner],
             )
         ),
         RegisterEventHandler(
                 OnProcessExit(
-                    target_action = joint_trajectory_controller_spawner,
+                    target_action = chessaton_arm_controller_spawner,
                     on_exit = [
                         chessaton_hand_controller_spawner,
                     ]
@@ -169,10 +181,11 @@ def generate_launch_description() -> LaunchDescription:
             ),
     ])
 
+"""
+Generate list of all launch arguments that are declared for this launch script.
+"""
 def generate_declared_arguments() -> List[DeclareLaunchArgument]:
-    """
-    Generate list of all launch arguments that are declared for this launch script.
-    """
+    chessaton_description = get_package_share_directory('chessaton_description')
 
     return [
         # Locations of robot resources
@@ -183,7 +196,7 @@ def generate_declared_arguments() -> List[DeclareLaunchArgument]:
         ),
         DeclareLaunchArgument(
             "description_filepath",
-            default_value=path.join("urdf", "chessaton.urdf.xacro"),
+            default_value=path.join(chessaton_description, "urdf", "chessaton.urdf.xacro"),
             description="Path to xacro or URDF description of the robot, relative to share of `description_package`.",
         ),
         # Naming of the robot
@@ -216,8 +229,13 @@ def generate_declared_arguments() -> List[DeclareLaunchArgument]:
         # World and model for Gazebo
         DeclareLaunchArgument(
             "world",
-            default_value=path.join("world", "chessaton.world"),
+            default_value=path.join(chessaton_description, "worlds", "chessaton_gz.world"),
             description="Name or filepath of world to load.",
+        ),
+        DeclareLaunchArgument(
+            "gz_gui_config",
+            default_value=path.join(chessaton_description, "worlds", "chessaton_gui.config"),
+            description="Gazeb GUI config.",
         ),
         DeclareLaunchArgument(
             "model",
@@ -225,6 +243,11 @@ def generate_declared_arguments() -> List[DeclareLaunchArgument]:
             description="Name or filepath of model to load.",
         ),
         # Miscellaneous
+        DeclareLaunchArgument(
+            "ros_gz_bridge_config",
+            default_value=path.join(chessaton_description, "config", "ros_gz_bridge.yaml"),
+            description="Gazeb GUI config.",
+        ),
         DeclareLaunchArgument(
             "use_sim_time",
             default_value="true",

@@ -1,5 +1,75 @@
-<sdf version='1.9'>
+<sdf version='1.11'>
   <model name='chessaton'>
+    <joint name='camera_joint' type='fixed'>
+      <pose relative_to='__model__'>0.20000000000000001 0 1 0 1.5706999999997038 0</pose>
+      <parent>world</parent>
+      <child>camera_link</child>
+    </joint>
+    <link name='camera_link'>
+      <pose relative_to='camera_joint'>0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>1.0000000000000001e-05</mass>
+        <inertia>
+          <ixx>9.9999999999999995e-07</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>9.9999999999999995e-07</iyy>
+          <iyz>0</iyz>
+          <izz>9.9999999999999995e-07</izz>
+        </inertia>
+      </inertial>
+      <collision name='camera_link_collision'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.050000000000000003 0.050000000000000003 0.050000000000000003</size>
+          </box>
+        </geometry>
+        <surface>
+          <contact>
+            <ode/>
+          </contact>
+          <friction>
+            <ode/>
+          </friction>
+        </surface>
+      </collision>
+      <visual name='camera_link_visual'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.050000000000000003 0.050000000000000003 0.050000000000000003</size>
+          </box>
+        </geometry>
+      </visual>
+      <sensor name='optical_sensor1' type='rgbd_camera'>
+        <always_on>false</always_on>
+        <update_rate>5</update_rate>
+        <visualize>true</visualize>
+        <topic>my_camera</topic>
+        <enable_metrics>true</enable_metrics>
+        <camera name='my_camera'>
+          <camera_info_topic>my_camera_info</camera_info_topic>
+          <optical_frame_id>camera_link_optical</optical_frame_id>
+          <horizontal_fov>1.0471975511965976</horizontal_fov>
+          <image>
+            <format>R8G8B8</format>
+            <width>640</width>
+            <height>480</height>
+          </image>
+          <clip>
+            <near>0.050000000000000003</near>
+            <far>10</far>
+          </clip>
+          <noise>
+            <type>gaussian</type>
+            <mean>0</mean>
+            <stddev>0</stddev>
+          </noise>
+        </camera>
+      </sensor>
+    </link>
     <joint name='virtual_joint' type='fixed'>
       <pose relative_to='__model__'>0 0 0 0 0 0</pose>
       <parent>world</parent>
@@ -8,7 +78,7 @@
     <link name='chessaton_link0'>
       <pose relative_to='virtual_joint'>0 0 0 0 0 0</pose>
       <inertial>
-        <pose>-0.00088323 -3.593e-07 0.021799 0 0 0</pose>
+        <pose>-0.00088323000000000004 -3.5929999999999999e-07 0.021798999999999999 0 0 0</pose>
         <mass>0.34999999999999998</mass>
         <inertia>
           <ixx>0.00040857000000000003</ixx>
@@ -51,10 +121,6 @@
           </mesh>
         </geometry>
         <material>
-          <script>
-            <name>Gazebo/Grey</name>
-            <uri>file://media/materials/scripts/gazebo.material</uri>
-          </script>
           <diffuse>1 1 1 1</diffuse>
           <ambient>1 1 1 1</ambient>
         </material>
@@ -62,7 +128,7 @@
       <self_collide>false</self_collide>
     </link>
     <joint name='chessaton_joint1' type='revolute'>
-      <pose relative_to='chessaton_link0'>0 0 0.07184 0 0 0</pose>
+      <pose relative_to='chessaton_link0'>0 0 0.071840000000000001 0 0 0</pose>
       <parent>chessaton_link0</parent>
       <child>chessaton_link1</child>
       <axis>
@@ -70,12 +136,12 @@
         <limit>
           <lower>-1.570796326794897</lower>
           <upper>1.570796326794897</upper>
-          <effort>0</effort>
-          <velocity>0.29999999999999999</velocity>
+          <effort>100</effort>
+          <velocity>2</velocity>
         </limit>
         <dynamics>
-          <damping>0.10000000000000001</damping>
-          <friction>0.10000000000000001</friction>
+          <damping>1</damping>
+          <friction>0.40000000000000002</friction>
           <spring_reference>0</spring_reference>
           <spring_stiffness>0</spring_stiffness>
         </dynamics>
@@ -127,18 +193,14 @@
           </mesh>
         </geometry>
         <material>
-          <script>
-            <name>Gazebo/Grey</name>
-            <uri>file://media/materials/scripts/gazebo.material</uri>
-          </script>
-          <diffuse>0.62255 0.62255 0.62255 1</diffuse>
-          <ambient>0.62255 0.62255 0.62255 1</ambient>
+          <diffuse>0.622550011 0.622550011 0.622550011 1</diffuse>
+          <ambient>0.622550011 0.622550011 0.622550011 1</ambient>
         </material>
       </visual>
       <self_collide>false</self_collide>
     </link>
     <joint name='chessaton_joint2' type='revolute'>
-      <pose relative_to='chessaton_link1'>0 1.29770906784333e-05 0.0305688591051693 0 0 0</pose>
+      <pose relative_to='chessaton_link1'>0 1.29770906784333e-05 0.030568859105169301 0 0 0</pose>
       <parent>chessaton_link1</parent>
       <child>chessaton_link2</child>
       <axis>
@@ -146,12 +208,12 @@
         <limit>
           <lower>-1.570796326794897</lower>
           <upper>1.570796326794897</upper>
-          <effort>0</effort>
-          <velocity>0.29999999999999999</velocity>
+          <effort>100</effort>
+          <velocity>2</velocity>
         </limit>
         <dynamics>
-          <damping>0.10000000000000001</damping>
-          <friction>0.10000000000000001</friction>
+          <damping>1</damping>
+          <friction>0.40000000000000002</friction>
           <spring_reference>0</spring_reference>
           <spring_stiffness>0</spring_stiffness>
         </dynamics>
@@ -160,7 +222,7 @@
     <link name='chessaton_link2'>
       <pose relative_to='chessaton_joint2'>0 0 0 0 0 0</pose>
       <inertial>
-        <pose>-2.3338e-06 4.5723e-05 0.093503 0 0 0</pose>
+        <pose>-2.3338e-06 4.5723000000000003e-05 0.093503000000000003 0 0 0</pose>
         <mass>0.070999999999999994</mass>
         <inertia>
           <ixx>6.1321000000000005e-05</ixx>
@@ -203,18 +265,14 @@
           </mesh>
         </geometry>
         <material>
-          <script>
-            <name>Gazebo/Grey</name>
-            <uri>file://media/materials/scripts/gazebo.material</uri>
-          </script>
-          <diffuse>0.941176 0.941176 0.941176 1</diffuse>
-          <ambient>0.941176 0.941176 0.941176 1</ambient>
+          <diffuse>0.941176474 0.941176474 0.941176474 1</diffuse>
+          <ambient>0.941176474 0.941176474 0.941176474 1</ambient>
         </material>
       </visual>
       <self_collide>false</self_collide>
     </link>
     <joint name='chessaton_joint3' type='revolute'>
-      <pose relative_to='chessaton_link2'>0 0.025345720651074 0.187006906655083 0 0 0</pose>
+      <pose relative_to='chessaton_link2'>0 0.025345720651073999 0.18700690665508299 0 0 0</pose>
       <parent>chessaton_link2</parent>
       <child>chessaton_link3</child>
       <axis>
@@ -222,12 +280,12 @@
         <limit>
           <lower>-1.570796326794897</lower>
           <upper>1.570796326794897</upper>
-          <effort>0</effort>
-          <velocity>0.29999999999999999</velocity>
+          <effort>100</effort>
+          <velocity>2</velocity>
         </limit>
         <dynamics>
-          <damping>0.10000000000000001</damping>
-          <friction>0.10000000000000001</friction>
+          <damping>1</damping>
+          <friction>0.40000000000000002</friction>
           <spring_reference>0</spring_reference>
           <spring_stiffness>0</spring_stiffness>
         </dynamics>
@@ -236,7 +294,7 @@
     <link name='chessaton_link3'>
       <pose relative_to='chessaton_joint3'>0 0 0 0 0 0</pose>
       <inertial>
-        <pose>0.041523 -0.024547 -0.0018439 0 0 0</pose>
+        <pose>0.041522999999999997 -0.024546999999999999 -0.0018439000000000001 0 0 0</pose>
         <mass>0.01</mass>
         <inertia>
           <ixx>2.455e-05</ixx>
@@ -279,18 +337,14 @@
           </mesh>
         </geometry>
         <material>
-          <script>
-            <name>Gazebo/Grey</name>
-            <uri>file://media/materials/scripts/gazebo.material</uri>
-          </script>
-          <diffuse>0.941176 0.941176 0.941176 1</diffuse>
-          <ambient>0.941176 0.941176 0.941176 1</ambient>
+          <diffuse>0.941176474 0.941176474 0.941176474 1</diffuse>
+          <ambient>0.941176474 0.941176474 0.941176474 1</ambient>
         </material>
       </visual>
       <self_collide>false</self_collide>
     </link>
     <joint name='chessaton_joint4' type='revolute'>
-      <pose relative_to='chessaton_link3'>0.157407990853242 0.00282292319687479 -0.000108863252950619 0 0 0</pose>
+      <pose relative_to='chessaton_link3'>0.157407990853242 0.0028229231968747901 -0.00010886325295061901 0 0 0</pose>
       <parent>chessaton_link3</parent>
       <child>chessaton_link4</child>
       <axis>
@@ -298,12 +352,12 @@
         <limit>
           <lower>-1.570796326794897</lower>
           <upper>1.570796326794897</upper>
-          <effort>0</effort>
-          <velocity>0.29999999999999999</velocity>
+          <effort>100</effort>
+          <velocity>2</velocity>
         </limit>
         <dynamics>
-          <damping>0.10000000000000001</damping>
-          <friction>0.10000000000000001</friction>
+          <damping>1</damping>
+          <friction>0.40000000000000002</friction>
           <spring_reference>0</spring_reference>
           <spring_stiffness>0</spring_stiffness>
         </dynamics>
@@ -312,7 +366,7 @@
     <link name='chessaton_link4'>
       <pose relative_to='chessaton_joint4'>0 0 0 0 0 0</pose>
       <inertial>
-        <pose>0.02683363885910224 -0.0227045149743018 -0.01030261214487833 0 0 0</pose>
+        <pose>0.026833638859102241 -0.022704514974301801 -0.010302612144878331 0 0 0</pose>
         <mass>0.1125</mass>
         <inertia>
           <ixx>3.522810161290297e-05</ixx>
@@ -347,7 +401,7 @@
         </surface>
       </collision>
       <collision name='chessaton_link4_fixed_joint_lump__chessaton_gripper_collision_1'>
-        <pose>0.070608507146197 -0.0126359232516508 -0.0087074752469517 0 0 0</pose>
+        <pose>0.070608507146197 -0.012635923251650799 -0.0087074752469516997 0 0 0</pose>
         <geometry>
           <mesh>
             <scale>1 1 1</scale>
@@ -378,16 +432,12 @@
           </mesh>
         </geometry>
         <material>
-          <script>
-            <name>Gazebo/Grey</name>
-            <uri>file://media/materials/scripts/gazebo.material</uri>
-          </script>
-          <diffuse>0.941175 0.941175 0.941175 1</diffuse>
-          <ambient>0.941175 0.941175 0.941175 1</ambient>
+          <diffuse>0.941174984 0.941174984 0.941174984 1</diffuse>
+          <ambient>0.941174984 0.941174984 0.941174984 1</ambient>
         </material>
       </visual>
       <visual name='chessaton_link4_fixed_joint_lump__chessaton_gripper_visual_1'>
-        <pose>0.070608507146197 -0.0126359232516508 -0.0087074752469517 0 0 0</pose>
+        <pose>0.070608507146197 -0.012635923251650799 -0.0087074752469516997 0 0 0</pose>
         <geometry>
           <mesh>
             <scale>1 1 1</scale>
@@ -395,18 +445,14 @@
           </mesh>
         </geometry>
         <material>
-          <script>
-            <name>Gazebo/Grey</name>
-            <uri>file://media/materials/scripts/gazebo.material</uri>
-          </script>
-          <diffuse>0.62255 0.62255 0.62255 1</diffuse>
-          <ambient>0.62255 0.62255 0.62255 1</ambient>
+          <diffuse>0.622550011 0.622550011 0.622550011 1</diffuse>
+          <ambient>0.622550011 0.622550011 0.622550011 1</ambient>
         </material>
       </visual>
       <self_collide>false</self_collide>
     </link>
     <joint name='chessaton_hand_tcp_roll_virtual_joint' type='revolute'>
-      <pose relative_to='chessaton_link4'>0.100608507146197 -0.0126359232516508 -0.0087074752469517 0 0 0</pose>
+      <pose relative_to='chessaton_link4'>0.100608507146197 -0.012635923251650799 -0.0087074752469516997 0 0 0</pose>
       <parent>chessaton_link4</parent>
       <child>chessaton_hand_tcp_roll</child>
       <axis>
@@ -414,12 +460,12 @@
         <limit>
           <lower>-1.570796326794897</lower>
           <upper>1.570796326794897</upper>
-          <effort>0</effort>
+          <effort>100</effort>
           <velocity>6</velocity>
         </limit>
         <dynamics>
-          <damping>1</damping>
-          <friction>1</friction>
+          <damping>0.29999999999999999</damping>
+          <friction>0.40000000000000002</friction>
           <spring_reference>0</spring_reference>
           <spring_stiffness>0</spring_stiffness>
         </dynamics>
@@ -428,7 +474,7 @@
     <link name='chessaton_hand_tcp_roll'>
       <pose relative_to='chessaton_hand_tcp_roll_virtual_joint'>0 0 0 0 0 0</pose>
       <inertial>
-        <pose>0.011394 -0.0086324 -0.005 0 0 0</pose>
+        <pose>0.011394 -0.0086324000000000001 -0.0050000000000000001 0 0 0</pose>
         <mass>0.0088000000000000005</mass>
         <inertia>
           <ixx>6.0645999999999999e-07</ixx>
@@ -450,12 +496,12 @@
         <limit>
           <lower>-1.570796326794897</lower>
           <upper>1.570796326794897</upper>
-          <effort>0</effort>
+          <effort>100</effort>
           <velocity>6</velocity>
         </limit>
         <dynamics>
-          <damping>1</damping>
-          <friction>1</friction>
+          <damping>0.29999999999999999</damping>
+          <friction>0.40000000000000002</friction>
           <spring_reference>0</spring_reference>
           <spring_stiffness>0</spring_stiffness>
         </dynamics>
@@ -464,7 +510,7 @@
     <link name='chessaton_hand_tcp_yaw'>
       <pose relative_to='chessaton_hand_tcp_yaw_virtual_joint'>0 0 0 0 0 0</pose>
       <inertial>
-        <pose>0.011394 -0.0086324 -0.005 0 0 0</pose>
+        <pose>0.011394 -0.0086324000000000001 -0.0050000000000000001 0 0 0</pose>
         <mass>0.017600000000000001</mass>
         <inertia>
           <ixx>1.21292e-06</ixx>
@@ -478,7 +524,7 @@
       <self_collide>false</self_collide>
     </link>
     <joint name='left_finger_joint' type='prismatic'>
-      <pose relative_to='chessaton_link4'>0.070608507146197 -0.0126359232516508 -0.0087074752469517 0 0 0</pose>
+      <pose relative_to='chessaton_link4'>0.070608507146197 -0.012635923251650799 -0.0087074752469516997 0 0 0</pose>
       <parent>chessaton_link4</parent>
       <child>left_finger</child>
       <axis>
@@ -487,11 +533,11 @@
           <lower>0</lower>
           <upper>0.023</upper>
           <effort>100</effort>
-          <velocity>0.01</velocity>
+          <velocity>0.20000000000000001</velocity>
         </limit>
         <dynamics>
-          <damping>1</damping>
-          <friction>1</friction>
+          <damping>0.29999999999999999</damping>
+          <friction>0.40000000000000002</friction>
           <spring_reference>0</spring_reference>
           <spring_stiffness>0</spring_stiffness>
         </dynamics>
@@ -500,7 +546,7 @@
     <link name='left_finger'>
       <pose relative_to='left_finger_joint'>0 0 0 0 0 0</pose>
       <inertial>
-        <pose>0.012703 0.0015457 0.0030231 0 0 0</pose>
+        <pose>0.012703000000000001 0.0015456999999999999 0.0030230999999999999 0 0 0</pose>
         <mass>0.0060000000000000001</mass>
         <inertia>
           <ixx>8.3567000000000002e-07</ixx>
@@ -523,14 +569,14 @@
           <contact>
             <ode>
               <kp>1000000</kp>
-              <kd>1</kd>
+              <kd>1000</kd>
               <min_depth>0.001</min_depth>
             </ode>
           </contact>
           <friction>
             <ode>
-              <mu>1.1499999999999999</mu>
-              <mu2>1.1499999999999999</mu2>
+              <mu>1</mu>
+              <mu2>1</mu2>
             </ode>
           </friction>
         </surface>
@@ -544,31 +590,27 @@
           </mesh>
         </geometry>
         <material>
-          <script>
-            <name>Gazebo/Grey</name>
-            <uri>file://media/materials/scripts/gazebo.material</uri>
-          </script>
-          <diffuse>0.990196 1 1 1</diffuse>
-          <ambient>0.990196 1 1 1</ambient>
+          <diffuse>0.990196109 1 1 1</diffuse>
+          <ambient>0.990196109 1 1 1</ambient>
         </material>
       </visual>
       <self_collide>false</self_collide>
     </link>
     <joint name='right_finger_joint' type='prismatic'>
-      <pose relative_to='chessaton_link4'>0.070608507146197 -0.0126359232516508 -0.0087074752469517 0 0 0</pose>
+      <pose relative_to='chessaton_link4'>0.070608507146197 -0.012635923251650799 -0.0087074752469516997 0 0 0</pose>
       <parent>chessaton_link4</parent>
       <child>right_finger</child>
       <axis>
-        <xyz>0 1 0</xyz>
+        <xyz>0 -1 0</xyz>
         <limit>
-          <lower>-0.023</lower>
-          <upper>0</upper>
+          <lower>0</lower>
+          <upper>0.023</upper>
           <effort>100</effort>
-          <velocity>0.01</velocity>
+          <velocity>0.20000000000000001</velocity>
         </limit>
         <dynamics>
-          <damping>1</damping>
-          <friction>1</friction>
+          <damping>0.29999999999999999</damping>
+          <friction>0.40000000000000002</friction>
           <spring_reference>0</spring_reference>
           <spring_stiffness>0</spring_stiffness>
         </dynamics>
@@ -577,7 +619,7 @@
     <link name='right_finger'>
       <pose relative_to='right_finger_joint'>0 0 0 0 0 0</pose>
       <inertial>
-        <pose>0.012704 -0.0015462 -0.0030231 0 0 0</pose>
+        <pose>0.012704 -0.0015462 -0.0030230999999999999 0 0 0</pose>
         <mass>0.0060000000000000001</mass>
         <inertia>
           <ixx>8.357e-07</ixx>
@@ -600,14 +642,14 @@
           <contact>
             <ode>
               <kp>1000000</kp>
-              <kd>1</kd>
+              <kd>1000</kd>
               <min_depth>0.001</min_depth>
             </ode>
           </contact>
           <friction>
             <ode>
-              <mu>1.1499999999999999</mu>
-              <mu2>1.1499999999999999</mu2>
+              <mu>1</mu>
+              <mu2>1</mu2>
             </ode>
           </friction>
         </surface>
@@ -621,41 +663,32 @@
           </mesh>
         </geometry>
         <material>
-          <script>
-            <name>Gazebo/Grey</name>
-            <uri>file://media/materials/scripts/gazebo.material</uri>
-          </script>
-          <diffuse>0.9902 1 1 1</diffuse>
-          <ambient>0.9902 1 1 1</ambient>
+          <diffuse>0.990199983 1 1 1</diffuse>
+          <ambient>0.990199983 1 1 1</ambient>
         </material>
       </visual>
       <self_collide>false</self_collide>
     </link>
-    <plugin name='gazebo_grasp_fix' filename='libgazebo_grasp_fix.so'>
-      <arm>
-        <arm_name>chessaton</arm_name>
-        <palm_link>chessaton_link4</palm_link>
-        <gripper_link>right_finger</gripper_link>
-        <gripper_link>left_finger</gripper_link>
-      </arm>
-      <forces_angle_tolerance>165</forces_angle_tolerance>
-      <update_rate>60</update_rate>
-      <grip_count_threshold>1</grip_count_threshold>
-      <max_grip_count>20</max_grip_count>
-      <release_tolerance>0.0004</release_tolerance>
-      <disable_collisions_on_attach>false</disable_collisions_on_attach>
-      <contact_topic>__default_topic__</contact_topic>
-    </plugin>
-    <plugin name='gazebo_ros2_control' filename='libgazebo_ros2_control.so'>
+    <plugin name='gz_ros2_control::GazeboSimROS2ControlPlugin' filename='libgz_ros2_control-system.so'>
       <parameters>/home/ros/workspace/install/chessaton_description/share/chessaton_description/config/controllers_position.yaml</parameters>
     </plugin>
-    <frame name='gripper_joint' attached_to='chessaton_link4'>
-      <pose>0.070609 -0.012636 -0.008707 0 -0 0</pose>
+    <frame name='camera_optical_joint' attached_to='camera_link'>
+      <pose>0 0 0 0 0 0</pose>
     </frame>
-    <frame name='chessaton_gripper' attached_to='gripper_joint'/>
+    <frame name='camera_link_optical' attached_to='camera_optical_joint'>
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+    <frame name='chessaton_gripper_joint' attached_to='chessaton_link4'>
+      <pose>0.070608507146197 -0.012635923251650799 -0.0087074752469516997 0 0 0</pose>
+    </frame>
+    <frame name='chessaton_gripper' attached_to='chessaton_gripper_joint'>
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
     <frame name='chessaton_hand_tcp_virtual_joint' attached_to='chessaton_hand_tcp_yaw'>
-      <pose>0 0 0 0 -0 0</pose>
+      <pose>0 0 0 0 0 0</pose>
     </frame>
-    <frame name='chessaton_hand_tcp' attached_to='chessaton_hand_tcp_virtual_joint'/>
+    <frame name='chessaton_hand_tcp' attached_to='chessaton_hand_tcp_virtual_joint'>
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
   </model>
 </sdf>

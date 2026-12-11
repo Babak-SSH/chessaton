@@ -52,6 +52,7 @@ enum sq {
 
 extern std::map<int, std::pair<float, float>> SqToPos;
 extern std::map<std::string, int> StrToIdx; 
+extern std::map<int, std::string> IdxToStr; 
 extern std::map<std::string, float> graspZ;
 extern std::map<std::string, float> graspWidth;
 

@@ -1,48 +1,54 @@
-version: "3.4"
+# Compose for Chessaton ROS 2 Jazzy / Gazebo Harmonic.
+# Run from the Chessaton repository root.
+#
+# Build:
+#   USER_ID=$(id -u) GROUP_ID=$(id -g) \
+#     docker compose -f docker-compose.test.yml -p chessaton-jazzy-test build
+#
+# Start CLI:
+#   docker compose -f docker-compose.test.yml -p chessaton-jazzy-test up -d chessaton-cli
+#
+# Start NVIDIA / GUI:
+#   docker compose -f docker-compose.test.yml -p chessaton-jazzy-test up -d chessaton-nvidia
+
+x-chessaton-build: &chessaton-build
+  context: .
+  dockerfile: Dockerfile
+  args:
+    USER_ID: ${USER_ID:-1000}
+    GROUP_ID: ${GROUP_ID:-1000}
 
 services:
-  # no gui only cli
+  # Headless / CLI container.
   chessaton-cli:
-    build:
-        context: ../workspace
-        dockerfile: ../ros_docker_setup/Dockerfile
-        args:
-          USER_ID: ${USER_ID:-0}
-          GROUP_ID: ${GROUP_ID:-0}
-    image: syllo/ros:humble
-    container_name: ros_humble
-    network_mode: "host"           # access to host's network
-    stdin_open: true               # docker run -i
-    tty: true                      # docker run -t
-    environment:
-      - DISPLAY=${DISPLAY}             # Pass the display for GUI
-      - QT_X11_NO_MITSHM=1             # Needed by QT programs
-      - XAUTHORITY=/tmp/.docker.xauth
-    volumes:
-       - /tmp/.X11-unix:/tmp/.X11-unix:rw
-       - /tmp/.docker.xauth:/tmp/.docker.xauth:rw
-      #  - ../workspace/src:/home/ros/workspace/src
-      #  - ../data:/home/ros/data
+    build: *chessaton-build
+    image: chessaton:jazzy-cli
+    container_name: chessaton_jazzy_cli
+    network_mode: host
+    stdin_open: true
+    tty: true
+    command: bash
 
-  # using nvidia gui
+  # NVIDIA-enabled container for RViz and Gazebo GUI.
   chessaton-nvidia:
-    image: syllo/ros:humble
-    container_name: ros_humble_nvidia
-    network_mode: "host"           # access to host's network
-    stdin_open: true               # docker run -i
-    tty: true                      # docker run -t
+    build: *chessaton-build
+    image: chessaton:jazzy-nvidia
+    container_name: chessaton_jazzy_nvidia
+    network_mode: host
+    stdin_open: true
+    tty: true
     runtime: nvidia
     environment:
-      - DISPLAY=${DISPLAY}             # Pass the display for GUI
-      # - DISPLAY=host.docker.internal:0.0 # for Windows x11 server
-      - QT_X11_NO_MITSHM=1             # Needed by QT programs
-      - XAUTHORITY=/tmp/.docker.xauth
-      - NVIDIA_VISIBLE_DEVICES=all
-      - NVIDIA_DRIVER_CAPABILITIES=all
+      DISPLAY: ${DISPLAY}
+      QT_X11_NO_MITSHM: "1"
+      XAUTHORITY: /tmp/.Xauthority
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: all
+      obstacle_world: /home/ros/ws_chessaton/src/chessaton_control/world/simple_pick_place_obstacle 
     volumes:
-       - /tmp/.X11-unix:/tmp/.X11-unix:rw
-       - /tmp/.docker.xauth:/tmp/.docker.xauth:rw
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ${XAUTHORITY}:/tmp/.Xauthority:ro
+      - /dev/dri:/dev/dri
       # dirs used for development
-      #  - ../workspace/src:/home/ros/workspace/src
-      #  - ../data:/home/ros/data
-       - /dev/dri:/dev/dri
+      # - ../chessaton:/home/ros/workspace/src/chessaton
+    command: bash

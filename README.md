@@ -35,11 +35,13 @@ The robotic manipulator hardware is controlled using micro-ros + esp32 + pca9685
 cd chessaton
 docker compose build
 docker compose up -d chessaton-nvidia
-docker exec -it ros_humble_nvidia /bin/bash
+docker exec -it chessaton_jazzy_nvidia /bin/bash
 ```
 to enable Nvidia GPU:
 #### Linux:
-add this config to daemon.json which is usually located at /etc/docker/daemon.json:
+To install nvidia-conrainer-runtime refert to [Nvidia documentation](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
+
+Add this config to daemon.json which is usually located at /etc/docker/daemon.json:
 ```json
 {
     "runtimes":{
@@ -62,10 +64,9 @@ also, to show GUI apps you will need X server.
 
 core dependencies:
 
-- ros-humble
-- gazebo
+- ros-jazzy
+- gazebo (Harmonic)
 - moveit2
-- [grasp-plugin](https://github.com/JenniferBuehler/gazebo-pkgs)
 
 rest of the dependencies can be found in [Dockerfile](./Dockerfile)
 

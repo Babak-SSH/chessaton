@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<robot name="sensor_camera" xmlns:xacro="http://ros.org/wiki/xacro">
+<robot name="chessaton" xmlns:xacro="http://ros.org/wiki/xacro">
     <xacro:include filename="$(find chessaton_description)/urdf/sensors/camera_gazebo.xacro" />
 
     <xacro:property name="cam_px" value="0.2" />
@@ -19,19 +19,19 @@
             <parent link="world" />
             <child link="camera_link" />
         </joint>
-        <xacro:property name="camera_link" value="0.05" />
+        <xacro:property name="camera_link_size" value="0.05" />
         <link name="camera_link">
             <collision>
               <origin xyz="0 0 0" rpy="0 0 0"/>
               <geometry>
-                <box size="${camera_link} ${camera_link} ${camera_link}"/>
+                <box size="${camera_link_size} ${camera_link_size} ${camera_link_size}"/>
               </geometry>
             </collision>
     
             <visual>
               <origin xyz="0 0 0" rpy="0 0 0"/>
               <geometry>
-            <box size="${camera_link} ${camera_link} ${camera_link}"/>
+            <box size="${camera_link_size} ${camera_link_size} ${camera_link_size}"/>
               </geometry>
             </visual>
     
@@ -43,11 +43,13 @@
         </link>
 
         <joint name="camera_optical_joint" type="fixed">
-            <origin xyz="0 0 0" rpy="-1.5707 0 -1.5707" />
+            <origin xyz="0 0 0" rpy="0 0 0" />
             <parent link="camera_link" />
             <child link="camera_link_optical" />
         </joint>
 
-        <link name="camera_link_optical"></link>
+        <link name="camera_link_optical">
+        </link>
+
 	</xacro:macro>
 </robot>

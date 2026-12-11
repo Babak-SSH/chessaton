@@ -5,75 +5,67 @@
     <!-- Instead, we need to add gazebo tags for our links that refer to Gazebo materials -->
 
     <gazebo reference="chessaton_link0">
-        <mu1 value="0.85"/>
-        <mu2 value="0.85"/>
-        <kp value="1000000.0"/>
-        <kd value="1.0"/>
-    <material>Gazebo/Grey</material>
+        <mu1>0.85</mu1>
+        <mu2>0.85</mu2>
+        <kp>1000000.0</kp>
+        <kd>1.0</kd>
     </gazebo>
 
     <gazebo reference="chessaton_link1">
-        <mu1 value="0.85"/>
-        <mu2 value="0.85"/>
-        <kp value="1000000.0"/>
-        <kd value="1.0"/>
-        <material>Gazebo/Grey</material>
+        <mu1>0.85</mu1>
+        <mu2>0.85</mu2>
+        <kp>1000000.0</kp>
+        <kd>1.0</kd>
     </gazebo>
 
     <gazebo reference="chessaton_link2">
-        <mu1 value="0.85"/>
-        <mu2 value="0.85"/>
-        <kp value="1000000.0"/>
-        <kd value="1.0"/>
-        <material>Gazebo/Grey</material>
+        <mu1>0.85</mu1>
+        <mu2>0.85</mu2>
+        <kp>1000000.0</kp>
+        <kd>1.0</kd>
     </gazebo>
 
     <gazebo reference="chessaton_link3">
-        <mu1 value="0.85"/>
-        <mu2 value="0.85"/>
-        <kp value="1000000.0"/>
-        <kd value="1.0"/>
-        <material>Gazebo/Grey</material>
+        <mu1>0.85</mu1>
+        <mu2>0.85</mu2>
+        <kp>1000000.0</kp>
+        <kd>1.0</kd>
     </gazebo>
 
     <gazebo reference="chessaton_link4">
-        <mu1 value="0.85"/>
-        <mu2 value="0.85"/>
-        <kp value="1000000.0"/>
-        <kd value="1.0"/>
-        <material>Gazebo/Grey</material>
+        <mu1>0.85</mu1>
+        <mu2>0.85</mu2>
+        <kp>1000000.0</kp>
+        <kd>1.0</kd>
     </gazebo>
 
     <gazebo reference="chessaton_gripper">
-        <mu1 value="0.85"/>
-        <mu2 value="0.85"/>
-        <kp value="1000000.0"/>
-        <kd value="1.0"/>
-        <material>Gazebo/Grey</material>
+        <mu1>0.85</mu1>
+        <mu2>0.85</mu2>
+        <kp>1000000.0</kp>
+        <kd>1.0</kd>
     </gazebo>
 
     <gazebo reference="left_finger">
-        <mu1 value="1.15"/>
-        <mu2 value="1.15"/>
-        <kp value="1000000.0"/>
-        <kd value="1.0"/>
+        <mu1>1.0</mu1>
+        <mu2>1.0</mu2>
+        <kp>1000000.0</kp>
+        <kd>1000.0</kd>
         <minDepth>0.001</minDepth>
-        <material>Gazebo/Grey</material>
     </gazebo>
 
     <gazebo reference="right_finger">
-        <mu1 value="1.15"/>
-        <mu2 value="1.15"/>
-        <kp value="1000000.0"/>
-        <kd value="1.0"/>
+        <mu1>1.0</mu1>
+        <mu2>1.0</mu2>
+        <kp>1000000.0</kp>
+        <kd>1000.0</kd>
         <minDepth>0.001</minDepth>
-        <material>Gazebo/Grey</material>
     </gazebo>
 
     <!-- <gazebo reference="[joint name]">
         <implicitSpringDamper>1</implicitSpringDamper>
     </gazebo> -->
-    <gazebo>
+    <!-- <gazebo>
         <plugin name="gazebo_grasp_fix" filename="libgazebo_grasp_fix.so">
              <arm>
                 <arm_name>chessaton</arm_name>
@@ -89,14 +81,14 @@
             <disable_collisions_on_attach>false</disable_collisions_on_attach>
             <contact_topic>__default_topic__</contact_topic>
          </plugin>
-    </gazebo>
+    </gazebo> -->
 
     <!--       -->
     <!-- Macro -->
     <!--       -->
      <xacro:macro name="gz_ros2_control" params="ros2_controller_parameters">
       <gazebo>
-        <plugin filename="libgazebo_ros2_control.so" name="gazebo_ros2_control">
+        <plugin name="gz_ros2_control::GazeboSimROS2ControlPlugin" filename="libgz_ros2_control-system.so">
           <parameters>${ros2_controller_parameters}</parameters>
         </plugin>
       </gazebo>
